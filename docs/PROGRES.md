@@ -2,7 +2,7 @@
 
 ## F0 — Monorepo și infrastructură
 
-Status: **în lucru**
+Status: **gata**
 
 - [x] Citirea integrală a instrucțiunilor, brief-ului, schemei, API, UI și seed; PDF factură și CSV.
 - [x] Toolchain local Node 22 și pnpm 10; monorepo și configurații comune.
@@ -12,8 +12,8 @@ Status: **în lucru**
 - [x] PostgreSQL 16 în proiectul Compose `vetcare`, bind mount local și baza de test.
 - [x] README cu pașii de pornire.
 - [x] Verificări: install, db:up, dev, health, browser, lint, typecheck, test, build.
-- [ ] Revizie independentă și remedierea constatărilor.
-- [ ] Commit de închidere și tag `faza-F0`.
+- [x] Revizie independentă și remedierea constatărilor.
+- [x] Commit de închidere și tag `faza-F0`.
 
 ### Gata când
 
@@ -29,9 +29,11 @@ Verificări efectuate (2026-11-10):
 - `/login`: 200, verificată în browserul integrat; zero erori/avertismente după remedierea
   montării scriptului Mantine și a fallback-ului router-ului.
 - `pnpm lint && pnpm typecheck && pnpm test && pnpm build`: cod 0.
+  8 teste trecute (API 5, shared 2, web 1). La 375 px nu există depășire orizontală.
   Logurile locale sunt în `.tmp/F0-{lint,typecheck,test,build}.log`.
+- Revizie independentă `revizie-F0`: fără probleme semnificative rămase.
 
-Probleme rămase: încheierea reviziei independente.
+Probleme rămase: niciuna în F0.
 
 ## F1 — Baza de date, entități, seed
 
