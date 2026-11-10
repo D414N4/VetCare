@@ -187,7 +187,7 @@ Probleme rămase: niciuna în F3.
 
 ## F4 — Proprietari și animale
 
-Status: **în lucru**
+Status: **gata**
 
 - [x] DTO-uri shared proprietar, detaliu proprietar și animal.
 - [x] Proprietari: CRUD, căutare inclusiv animale/telefon, filtre, sortare și opțiuni.
@@ -197,7 +197,7 @@ Status: **în lucru**
 - [x] M2 listă/formular și antetul fișei pacientului, cu secțiuni F8 explicite.
 - [x] Teste BR-01–06, validări și cazuri-limită; cereri reale și browser.
 - [x] Reset, SQL seed §9 și lint/typecheck/test/build.
-- [ ] Revizie independentă, remedieri, commit final și tag `faza-F4`.
+- [x] Revizie independentă, remedieri, commit final și tag `faza-F4`.
 
 ### Gata când
 
@@ -228,7 +228,7 @@ Verificări efectuate (2026-11-10):
 - Reset final: seed în 5,66 s; SQL-ul literal SEED §9 și invariantele trec.
   Baza este din nou curată.
 
-Probleme rămase: numai commit-ul de închidere și tag-ul F4.
+Probleme rămase: niciuna în F4.
 
 ## F5 — Programări
 
