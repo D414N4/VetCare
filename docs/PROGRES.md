@@ -136,7 +136,7 @@ Probleme rămase: niciuna în F2.
 
 ## F3 — Nomenclatoare
 
-Status: **în lucru**
+Status: **gata**
 
 - [x] Tipurile DTO shared pentru cele patru nomenclatoare.
 - [x] Medici: listă, opțiuni, creare, editare, dezactivare/reactivare.
@@ -148,7 +148,7 @@ Status: **în lucru**
 - [x] M3, M4, M5 și M10 specii, cu acțiuni conform rolurilor și componentele F2.
 - [x] Teste BR-04/05/06/07/50/51/52 și validări; cereri reale și browser.
 - [x] Reset, SQL seed §9 și toate cele patru verificări.
-- [ ] Revizie independentă, remedieri, commit final și tag `faza-F3`.
+- [x] Revizie independentă, remedieri, commit final și tag `faza-F3`.
 
 ### Gata când
 
@@ -183,7 +183,7 @@ Verificări efectuate (2026-11-10):
 - Reset final încheiat, seed în 5,69 s; SQL-ul literal §9 și invariantele trec.
   Baza este din nou curată, fără fixture-urile F2/F3.
 
-Probleme rămase: numai commit-ul de închidere și tag-ul F3.
+Probleme rămase: niciuna în F3.
 
 ## F4 — Proprietari și animale
 
