@@ -135,3 +135,33 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
 - Decizie: intrarea și ajustarea răspund 200 cu medicamentul actualizat; depășirea
   limitei stocului este refuzată explicit cu 400, înaintea scrierii.
 - Motiv: semantică HTTP de actualizare și evitarea unei erori SQL 500.
+
+## 2026-11-10 — F4 — Dependențele machetelor de fazele ulterioare
+
+- Context: M1/M2 includ „Programare nouă”, iar detaliul proprietarului include
+  facturi recente prin `GET /facturi`; acestea aparțin F5, respectiv F7.
+- Decizie: acțiunea programării este vizibilă, dar indisponibilă explicit până la F5;
+  secțiunea facturilor indică F7, fără apeluri la un endpoint încă neimplementat
+  sau afișarea falsă a unui istoric gol. Ambele se conectează în fazele respective.
+  Fișa animalului are antetul real și secțiunile marcate F8, conform fazei F4.
+- Motiv: păstrarea ordinii fazelor, fără rute premature și fără simularea unor rezultate.
+
+## 2026-11-10 — F4 — Asocieri istorice și transferuri concurente
+
+- Context: schimbarea proprietarului și dezactivările trebuie să rămână coerente,
+  inclusiv după adăugarea programărilor în F5.
+- Decizie: lock-uri pe proprietarii implicați în ordine crescătoare de ID, apoi pe
+  animal; asocierea se reverifică după lock. O asociere schimbată concurent produce
+  409 „Proprietarul animalului s-a schimbat între timp. Reîncărcați datele și încercați din nou.”
+  Crearea, mutarea și reactivarea animalului cer proprietar activ; editarea
+  metadatelor cu asocierea istorică neschimbată rămâne permisă.
+- Motiv: eliminarea inversiunilor de lock și păstrarea editabilității istoricului,
+  fără selectarea unor referințe inactive pentru date noi.
+
+## 2026-11-10 — F4 — Ștergerea animalelor fără indicator de istoric în DTO
+
+- Context: contractul `AnimalDto` nu include un indicator al istoricului.
+- Decizie: acțiunea este etichetată „Șterge (fără istoric)” și cere confirmare;
+  API-ul verifică programările, consultațiile și vaccinările și refuză cu 409
+  dacă există referințe. Nu se inventează câmpuri sau rute pentru această verificare.
+- Motiv: o singură autoritate pentru integritate, cu limitarea explicată în UI.

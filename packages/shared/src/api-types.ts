@@ -1,4 +1,4 @@
-import type { CategorieServiciu, Rol, StareStoc, StatusFactura } from './enums';
+import type { CategorieServiciu, Rol, Sex, StareStoc, StatusFactura } from './enums';
 
 export interface Paginated<T> {
   items: T[];
@@ -50,6 +50,41 @@ export interface SpecieDto {
   id: number;
   denumire: string;
   nrAnimale: number;
+}
+
+export interface ProprietarDto {
+  id: number;
+  nume: string;
+  prenume: string;
+  telefon: string;
+  email: string | null;
+  adresa: string | null;
+  observatii: string | null;
+  activ: boolean;
+  creatLa: string;
+  nrAnimale: number;
+}
+
+export interface ProprietarDetaliuDto extends ProprietarDto {
+  animale: AnimalDto[];
+}
+
+export interface AnimalDto {
+  id: number;
+  nume: string;
+  specieId: number;
+  specie: string;
+  rasa: string | null;
+  sex: Sex;
+  dataNasterii: string | null;
+  culoare: string | null;
+  microcip: string | null;
+  sterilizat: boolean;
+  activ: boolean;
+  observatii: string | null;
+  proprietarId: number;
+  proprietar: ProprietarRef;
+  creatLa: string;
 }
 
 export interface MedicDto {

@@ -187,7 +187,48 @@ Probleme rămase: niciuna în F3.
 
 ## F4 — Proprietari și animale
 
-Status: **neînceput**
+Status: **în lucru**
+
+- [x] DTO-uri shared proprietar, detaliu proprietar și animal.
+- [x] Proprietari: CRUD, căutare inclusiv animale/telefon, filtre, sortare și opțiuni.
+- [x] Animale: CRUD, referințe, microcip unic, date de naștere și filtre/opțiuni.
+- [x] Tranzacții și ordine consecventă de lock proprietari → animal; BR-05 și ștergere protejată.
+- [x] M1 listă/formular/detaliu, cu adăugarea și editarea animalelor proprietarului.
+- [x] M2 listă/formular și antetul fișei pacientului, cu secțiuni F8 explicite.
+- [x] Teste BR-01–06, validări și cazuri-limită; cereri reale și browser.
+- [x] Reset, SQL seed §9 și lint/typecheck/test/build.
+- [ ] Revizie independentă, remedieri, commit final și tag `faza-F4`.
+
+### Gata când
+
+- [x] Adăugarea unui proprietar cu două animale și editarea funcționează cap-coadă.
+- [x] Căutarea după telefon și microcip funcționează.
+- [x] Dezactivarea reușește fără programări viitoare și este refuzată cu mesajul BR-05 când există.
+
+Verificări efectuate (2026-11-10):
+
+- Faza F4, BR-01–06, schema și contractele M1/M2 recitite după închiderea F3.
+- `pnpm lint && pnpm typecheck && pnpm test && pnpm build`: cod 0;
+  **489 teste** trecute (API 373 / 25 suite, web 114 / 17 fișiere, shared 2).
+- 126 cereri curl: DTO-uri exacte, două animale/proprietar, normalizări, căutare
+  fără diacritice și după telefon cu spații, sortare/paginare/numărători,
+  opțiuni active, 400/403/409, microcip unic inclusiv pe inactive,
+  date-only inclusiv schimbarea DST și data de azi din România.
+- Două creări concurente cu același microcip: 201 + 409, un singur rând.
+- Cursă deterministă a două transferuri: ambele așteaptă proprietarul vechi,
+  fără blocarea prematură a celor noi; rezultat 200 + 409 explicit,
+  fără deadlock sau asociere pierdută, apoi restaurare verificată.
+- Browser: proprietar nou cu două animale, proprietar precompletat/blocat,
+  dată de naștere selectată din calendar și vârstă live, editare proprietar și animal,
+  căutare după telefon/microcip, dezactivare/reactivare fără cascadarea animalelor.
+- Cele trei roluri verificate: medic doar citire; recepție și admin cu acțiuni.
+  Cele patru pagini la 375 px în ambele teme: 8 verificări, overflow maxim 0 px;
+  zero erori JavaScript și avertismente.
+- Revizie independentă față de brief: fără probleme semnificative restante.
+- Reset final: seed în 5,66 s; SQL-ul literal SEED §9 și invariantele trec.
+  Baza este din nou curată.
+
+Probleme rămase: numai commit-ul de închidere și tag-ul F4.
 
 ## F5 — Programări
 
