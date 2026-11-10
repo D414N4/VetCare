@@ -71,6 +71,10 @@ Autentificarea, profilul și administrarea utilizatorilor sunt disponibile din F
 Tokenul expiră după 8 ore; dezactivarea unui cont îi blochează imediat cererile.
 Rolul administrator poate gestiona conturile în `/administrare/utilizatori`.
 
+Din F3, nomenclatoarele sunt disponibile în `/medici`, `/servicii`, `/medicamente`
+și `/administrare/specii`. Recepția poate înregistra intrări în stoc; ajustarea
+de inventar cere administrator și motiv, păstrat în jurnalul API.
+
 ## Verificare
 
 ```bash

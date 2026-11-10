@@ -12,6 +12,12 @@ const fallback = () => (
   </Center>
 );
 const inProgress = () => import('./features/system/InProgressPage');
+const catalogPages: Record<string, typeof inProgress> = {
+  '/medici': () => import('./features/medici/MediciPage'),
+  '/servicii': () => import('./features/servicii/ServiciiPage'),
+  '/medicamente': () => import('./features/medicamente/MedicamentePage'),
+  '/administrare/specii': () => import('./features/administrare/SpeciiPage'),
+};
 
 export const router = createBrowserRouter([
   {
@@ -36,7 +42,7 @@ export const router = createBrowserRouter([
                 lazy:
                   item.path === '/administrare/utilizatori'
                     ? () => import('./features/administrare/UtilizatoriPage')
-                    : inProgress,
+                    : (catalogPages[item.path] ?? inProgress),
               },
             ],
           })),
