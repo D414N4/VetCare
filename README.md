@@ -75,6 +75,12 @@ Din F3, nomenclatoarele sunt disponibile în `/medici`, `/servicii`, `/medicamen
 și `/administrare/specii`. Recepția poate înregistra intrări în stoc; ajustarea
 de inventar cere administrator și motiv, păstrat în jurnalul API.
 
+Din F4, `/proprietari` și `/animale` permit căutarea și administrarea evidenței.
+Medicii au acces doar pentru citire. Dezactivarea nu șterge istoricul și este
+refuzată când există programări viitoare; microcipul este opțional și unic.
+Programările, facturile recente și istoricul complet al pacientului se conectează
+succesiv în F5, F7 și F8.
+
 ## Verificare
 
 ```bash
