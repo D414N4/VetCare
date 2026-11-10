@@ -54,10 +54,12 @@ export function AnimalTable({
   animale,
   manage,
   onEdit,
+  ownerActive,
 }: {
   animale: AnimalDto[];
   manage: boolean;
   onEdit: (animal: AnimalDto) => void;
+  ownerActive?: boolean;
 }) {
   const columns = animalColumns.filter((column) => column.key !== 'proprietar');
   if (!animale.length) return <EmptyState text="Acest proprietar nu are animale înregistrate." />;
@@ -82,7 +84,11 @@ export function AnimalTable({
               ))}
               {manage && (
                 <Table.Td>
-                  <AnimalActions animal={animal} onEdit={() => onEdit(animal)} />
+                  <AnimalActions
+                    animal={animal}
+                    ownerActive={ownerActive}
+                    onEdit={() => onEdit(animal)}
+                  />
                 </Table.Td>
               )}
             </Table.Tr>

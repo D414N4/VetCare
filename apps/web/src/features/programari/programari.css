@@ -1,0 +1,81 @@
+.programari-page,
+.programari-calendar {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.programari-page .mantine-Chip-root,
+.programari-page .mantine-Chip-label {
+  max-width: 100%;
+}
+
+.programari-page .mantine-Chip-label {
+  white-space: normal;
+  height: auto;
+  min-height: 32px;
+}
+
+.programari-calendar .fc {
+  --fc-border-color: var(--mantine-color-default-border);
+  --fc-page-bg-color: var(--mantine-color-body);
+  --fc-neutral-bg-color: var(--mantine-color-default-hover);
+  --fc-list-event-hover-bg-color: var(--mantine-color-default-hover);
+  --fc-today-bg-color: var(--mantine-primary-color-light);
+  --fc-button-bg-color: var(--mantine-primary-color-filled);
+  --fc-button-border-color: var(--mantine-primary-color-filled);
+  --fc-button-hover-bg-color: var(--mantine-primary-color-filled-hover);
+  --fc-button-hover-border-color: var(--mantine-primary-color-filled-hover);
+  --fc-button-active-bg-color: var(--mantine-primary-color-9);
+  --fc-button-active-border-color: var(--mantine-primary-color-9);
+  color: var(--mantine-color-text);
+}
+
+.programari-calendar .fc-event {
+  background: var(--mantine-color-body);
+  border: 0;
+  color: var(--mantine-color-text);
+  overflow: hidden;
+}
+
+.programari-calendar .fc-event-main {
+  color: inherit;
+}
+
+.appointment-content {
+  border-left: 4px solid;
+  height: 100%;
+  padding: 2px 4px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+}
+
+.programari-calendar .appointment-anulata {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.programari-calendar .appointment-neprezentat {
+  border: 2px dotted var(--mantine-color-orange-6);
+}
+
+@media (max-width: 767px) {
+  .programari-calendar .fc-header-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .programari-calendar .fc-toolbar-chunk {
+    max-width: 100%;
+  }
+
+  .programari-calendar .fc-toolbar-title {
+    font-size: 1.05rem;
+    white-space: normal;
+  }
+
+  .programari-calendar .fc-button {
+    font-size: 0.75rem;
+    padding: 0.3em 0.45em;
+  }
+}

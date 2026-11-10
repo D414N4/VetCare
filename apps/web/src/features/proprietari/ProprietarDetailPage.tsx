@@ -90,7 +90,12 @@ export function Component() {
           <Text c="dimmed" size="sm" mb="md">
             Sunt afișate toate animalele, inclusiv cele inactive.
           </Text>
-          <AnimalTable animale={owner.animale} manage={manage} onEdit={setEditingAnimal} />
+          <AnimalTable
+            animale={owner.animale}
+            manage={manage}
+            ownerActive={owner.activ}
+            onEdit={setEditingAnimal}
+          />
         </Card>
         <Card>
           <Title order={3} mb="xs">

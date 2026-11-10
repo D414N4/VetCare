@@ -205,3 +205,13 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
   obligatoriu, numele bazei este verificat strict și producția este refuzată.
   Nu se modifică ceasul pentru verificările HTTP.
 - Motiv: probe repetabile fără atingerea bazei principale sau a altor proiecte.
+
+## 2026-11-10 — F5 — Fusul clinicii în FullCalendar
+
+- Context: fusul local al browserului nu este obligatoriu cel al clinicii, iar
+  simpla configurare a unui fus numit fără adaptor produce UTC-coercion în FullCalendar.
+- Decizie: calendarul folosește `FUS_ORAR`, cu adaptorul de fus FullCalendar 6.1
+  implementat prin dayjs timezone deja instalat. Selecțiile allDay sunt convertite
+  explicit la 09:00 în clinică. Nu se adaugă dependențe.
+- Motiv: păstrarea acelorași instanțe UTC în API, afișare corectă și reguli identice
+  indiferent de fusul browserului, inclusiv în jurul schimbărilor DST.

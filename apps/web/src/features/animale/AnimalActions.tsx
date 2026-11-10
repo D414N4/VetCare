@@ -1,35 +1,47 @@
-import { Alert, Button, Stack, Text, Tooltip } from '@mantine/core';
+import { Alert, Button, Stack, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import axios from 'axios';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import type { AnimalDto } from '@vetcare/shared';
 import { confirmAction } from '../../components';
 import { getErrorMessage } from '../../utils/errors';
 import { useDeleteAnimal, useSaveAnimal } from './api';
+import { ProgramareFormModal } from '../programari/ProgramareFormModal';
 
-export function NewAppointmentButton() {
-  const explanationId = useId();
+export function NewAppointmentButton({
+  animal,
+  ownerActive = true,
+}: {
+  animal: AnimalDto;
+  ownerActive?: boolean;
+}) {
+  const [opened, setOpened] = useState(false);
+  const inactive = !animal.activ || !ownerActive;
   return (
-    <Tooltip label="Crearea programărilor va fi disponibilă în F5." multiline w={240}>
-      <span>
-        <Button size="xs" variant="subtle" disabled aria-describedby={explanationId}>
-          Programare nouă
-        </Button>
-        <Text id={explanationId} size="xs" c="dimmed">
-          Disponibilă în F5
-        </Text>
-      </span>
-    </Tooltip>
+    <>
+      <Tooltip label="Animalul sau proprietarul este inactiv." disabled={!inactive}>
+        <span>
+          <Button size="xs" variant="subtle" disabled={inactive} onClick={() => setOpened(true)}>
+            Programare nouă
+          </Button>
+        </span>
+      </Tooltip>
+      {opened && (
+        <ProgramareFormModal prefill={{ animal, ownerActive }} onClose={() => setOpened(false)} />
+      )}
+    </>
   );
 }
 export function AnimalActions({
   animal,
   onEdit,
   onDeleted,
+  ownerActive,
 }: {
   animal: AnimalDto;
   onEdit: () => void;
   onDeleted?: () => void;
+  ownerActive?: boolean;
 }) {
   const save = useSaveAnimal();
   const remove = useDeleteAnimal();
@@ -40,7 +52,7 @@ export function AnimalActions({
       <Button size="xs" variant="subtle" disabled={pending} onClick={onEdit}>
         Editează
       </Button>
-      <NewAppointmentButton />
+      <NewAppointmentButton animal={animal} ownerActive={ownerActive} />
       <Button
         size="xs"
         variant="subtle"

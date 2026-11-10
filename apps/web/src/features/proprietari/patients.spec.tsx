@@ -186,7 +186,10 @@ describe('Pagini F4 și roluri', () => {
     expect(html).not.toContain('0 consultații');
     expect(get).not.toHaveBeenCalled();
     const ownerHtml = renderPage(ProprietarDetailPage, 'admin', '/proprietari/:id');
-    expect(ownerHtml).toContain('Disponibilă în F5');
+    expect(ownerHtml).not.toContain('Disponibilă în F5');
+    expect(ownerHtml).toMatch(
+      /<button(?![^>]*disabled)[^>]*>(?:(?!<\/button>)[\s\S])*?Programare nouă/,
+    );
     expect(ownerHtml).toMatch(/<button[^>]*disabled[^>]*>[\s\S]*?Programare nouă/);
     expect(get).not.toHaveBeenCalled();
   });

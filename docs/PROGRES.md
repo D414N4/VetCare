@@ -237,25 +237,27 @@ Status: **în lucru**
 - [x] DTO shared și API calendar/listă/detaliu/intervale libere.
 - [x] Creare/editare și tranziții de status; validări în ordinea BR-14 → 11 → 10 → 12 → 13.
 - [x] Lock-uri coerente cu dezactivările F3/F4 și protecție la cereri concurente.
-- [ ] FullCalendar 6.1 cu filtre, aspectul evenimentelor și vederi responsive.
-- [ ] Formular cu intervale reale, detaliu și confirmări; drag/resize cu revert.
-- [ ] Conectarea „Programare nouă” din M1/M2 la formularul comun.
-- [ ] Teste BR-10–16 și granițe/DST; curl și browser inclusiv erori UI.
-- [ ] Reset, SQL seed §9 și lint/typecheck/test/build.
+- [x] FullCalendar 6.1 cu filtre, aspectul evenimentelor și vederi responsive.
+- [x] Formular cu intervale reale, detaliu și confirmări; drag/resize cu revert.
+- [x] Conectarea „Programare nouă” din M1/M2 la formularul comun.
+- [x] Teste BR-10–16 și granițe/DST; curl și browser inclusiv erori UI.
+- [x] Reset, SQL seed §9 și lint/typecheck/test/build.
 - [ ] Revizie independentă, remedieri, commit final și tag `faza-F5`.
 
 ### Gata când
 
-- [ ] Toate testele de programări cerute în §8.1 trec.
-- [ ] Suprapunerea și intervalele din afara programului sunt refuzate cu mesaje clare în UI.
+- [x] Toate testele de programări cerute în §8.1 trec.
+- [x] Suprapunerea și intervalele din afara programului sunt refuzate cu mesaje clare în UI.
 
 Verificări efectuate: faza F5, §8.1, BR-10–16, schema și contractele M6 recitite
 după închiderea F4. Browserul integrat folosește `Europe/Bucharest`.
 
-Verificări intermediare (2026-11-10):
+Verificări efectuate (2026-11-10):
 
-- Cele patru gate-uri globale trec: **636 teste** (API 464 / 27 suite,
-  web 170 / 19 fișiere, shared 2).
+- `pnpm lint && pnpm typecheck && pnpm test && pnpm build`: cod 0;
+  **654 teste** (API 464 / 27 suite, web 188 / 20 fișiere, shared 2).
+- Cele 188 teste web trec separat și cu `TZ=UTC`, și cu `TZ=Asia/Tokyo`.
+  Integrarea DateEnv verifică iarnă/vară, DST, allDay și indicatorul orei curente.
 - `pnpm --filter api test:e2e`: 5 probe HTTP pe baza izolată trecute, inclusiv
   protecția împotriva resetării unei alte baze sau în producție.
 - 86 cereri curl F5 și 8 cereri suplimentare pentru offseturile de vară/iarnă
@@ -265,12 +267,24 @@ Verificări intermediare (2026-11-10):
 - Browser: creare, conflict concurent 409 cu mesajul exact și reîncărcarea sloturilor,
   alăturare permisă, drag confirmat, renunțare cu revert, conflict la mutare cu revert,
   resize la 75 minute păstrat la editare, editare doar motiv în trecut.
+- Click în afara programului: mesajul exact BR-10, fără formular deschis.
+- Selecție în vederea lunară: creare reală la 09:00 clinică, stocată la 07:00 UTC
+  în noiembrie; anulare cu 200, ascundere implicită și afișare tăiată la activarea filtrului.
 - Extindere proprie 30→45 permisă la aceeași oră; 90 minute în conflict nu sunt oferite.
-- Revizie independentă: trei constatări remediate și confirmate închise.
-  Verificarea directă suplimentară a găsit folosirea fusului browserului în calendar.
+- Istoricul medicului inactiv verificat în iulie; formular precompletat din M1 și M2.
+- Medic: 21 programări proprii în răspunsul real, fără filtre de medici, creare,
+  drag/resize sau acțiuni de editare/status în detaliu. Admin și recepție au acțiunile permise.
+- La 375 px, calendarul pornește pe zi; calendar și formular în ambele teme,
+  overflow 0 px. Tranzițiile 375↔1440 verificate fără erori React sau avertismente.
+- Revizie independentă și follow-up: metadate istorice, slot propriu, istoric inactiv,
+  fus și lifecycle responsive confirmate fără probleme restante.
+  Specificitatea stilului anulării a fost corectată și verificată efectiv în browser.
+- Reset final: seed în 6,02 s; SQL-ul literal SEED §9 și invariantele trec:
+  300 proprietari, 435 animale, 2805 programări, 18 azi, 6 consultații deschise,
+  stoc critic/atenție 3/3, totaluri de facturi inconsistente 0.
+  Calendarul administratorului se încarcă după reset fără erori; fixture-urile au dispărut.
 
-Probleme rămase: corectarea calendarului pentru orice fus al browserului,
-verificările mobile/roluri/istoric inactiv, resetul și verificările finale.
+Probleme rămase: închiderea și etichetarea fazei.
 
 ## F6 — Consultații și vaccinări
 

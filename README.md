@@ -78,14 +78,22 @@ de inventar cere administrator și motiv, păstrat în jurnalul API.
 Din F4, `/proprietari` și `/animale` permit căutarea și administrarea evidenței.
 Medicii au acces doar pentru citire. Dezactivarea nu șterge istoricul și este
 refuzată când există programări viitoare; microcipul este opțional și unic.
-Programările, facturile recente și istoricul complet al pacientului se conectează
-succesiv în F5, F7 și F8.
+Facturile recente și istoricul complet al pacientului se conectează în F7 și F8.
+
+Din F5, calendarul `/programari` permite crearea, editarea, mutarea, redimensionarea,
+anularea și marcarea neprezentărilor. Programarea se poate iniția și din fișa
+animalului sau detaliul proprietarului. Intervalele libere respectă programul
+clinic și rezervările existente; medicii văd numai programările proprii.
 
 ## Verificare
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm --filter api test:e2e
 ```
+
+Testele e2e folosesc `DATABASE_URL_TEST`, resetează exclusiv baza `vetcare_test`
+și generează un seed minimal; refuză baza principală și `NODE_ENV=production`.
 
 ## Convenții
 

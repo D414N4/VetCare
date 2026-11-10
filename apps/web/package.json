@@ -12,6 +12,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fullcalendar/core": "~6.1.0",
+    "@fullcalendar/daygrid": "~6.1.0",
+    "@fullcalendar/interaction": "~6.1.0",
+    "@fullcalendar/react": "~6.1.0",
+    "@fullcalendar/timegrid": "~6.1.0",
     "@vetcare/shared": "workspace:*",
     "@mantine/core": "^8.0.0",
     "@mantine/hooks": "^8.0.0",
