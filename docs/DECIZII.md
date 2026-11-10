@@ -91,3 +91,47 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
   „Sesiunea a expirat. Autentificați-vă din nou.”; parola nouă identică —
   „Parola nouă trebuie să fie diferită de cea curentă.”.
 - Motiv: mesaje românești explicite, fără informații confidențiale.
+
+## 2026-11-10 — F3 — Sugestii cu introducere liberă
+
+- Context: M5 cere Select creabil pentru forma și unitatea medicamentului; Mantine 8
+  nu mai oferă vechea proprietate `creatable` pe Select.
+- Decizie: `Autocomplete` Mantine cu sugestiile exacte din UI și introducere liberă,
+  păstrând limitele câmpurilor din API.
+- Motiv: aceeași funcționalitate de business, fără o componentă custom sau o dependență nouă.
+
+## 2026-11-10 — F3 — Reactivarea medicului
+
+- Context: API cere dezactivarea contului la dezactivarea medicului, nu și activarea
+  automată la operația inversă.
+- Decizie: reactivarea medicului nu reactivează contul; administratorul îl reactivează
+  explicit în M10, unde BR-61 verifică asocierea.
+- Motiv: un cont dezactivat separat nu trebuie activat implicit.
+
+## 2026-11-10 — F3 — Blocarea medicului și a contului
+
+- Context: dezactivarea medicului și reactivarea simultană a contului foloseau
+  ordini inverse de blocare; cursa reală a reprodus răspunsul 500.
+- Decizie: medicii vechi/noi se blochează crescător după ID, apoi contul. După lock,
+  rolul și asocierea sunt reverificate; schimbarea concurentă produce 409:
+  „Contul a fost modificat între timp. Reîncărcați datele și încercați din nou.”
+- Motiv: eliminarea deadlock-ului fără retry generic sau schimbarea regulilor BR-61/64.
+  Aceeași cursă produce acum două răspunsuri 200 și ambele înregistrări inactive.
+
+## 2026-11-10 — F3 — Adornamentul unității de măsură
+
+- Context: unitățile libere pot conține cifre; incluse în `NumberInput.suffix`,
+  acestea pot elimina cifra introdusă sau transforma valoarea 3 în 300.
+- Decizie: unitatea rămâne sufix vizual separat, în `rightSection`, cu descriere
+  accesibilă; parserul primește numai valoarea numerică. Valorile șir numerice sunt
+  marcate explicit. Câmpurile de stoc păstrează introducerea și săgețile tastaturii,
+  fără butoanele de incrementare.
+- Motiv: păstrarea exactă a cantității pentru orice unitate validă, fără restricții noi.
+
+## 2026-11-10 — F3 — Limite și răspunsuri ale operațiilor de stoc
+
+- Context: acțiunile de stoc modifică medicamentul existent, iar suma poate depăși
+  capacitatea `numeric(10,2)`, chiar dacă fiecare intrare este validă.
+- Decizie: intrarea și ajustarea răspund 200 cu medicamentul actualizat; depășirea
+  limitei stocului este refuzată explicit cu 400, înaintea scrierii.
+- Motiv: semantică HTTP de actualizare și evitarea unei erori SQL 500.

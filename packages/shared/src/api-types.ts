@@ -1,4 +1,4 @@
-import type { Rol, StatusFactura } from './enums';
+import type { CategorieServiciu, Rol, StareStoc, StatusFactura } from './enums';
 
 export interface Paginated<T> {
   items: T[];
@@ -44,6 +44,45 @@ export interface UtilizatorDto {
   medic: MedicRef | null;
   activ: boolean;
   creatLa: string;
+}
+
+export interface SpecieDto {
+  id: number;
+  denumire: string;
+  nrAnimale: number;
+}
+
+export interface MedicDto {
+  id: number;
+  nume: string;
+  prenume: string;
+  specializare: string | null;
+  telefon: string | null;
+  email: string | null;
+  activ: boolean;
+  areCont: boolean;
+}
+
+export interface ServiciuDto {
+  id: number;
+  denumire: string;
+  categorie: CategorieServiciu;
+  pret: number;
+  durataMin: number;
+  activ: boolean;
+}
+
+export interface MedicamentDto {
+  id: number;
+  denumire: string;
+  forma: string | null;
+  unitateMasura: string;
+  pretUnitar: number;
+  stocCurent: number;
+  stocMinim: number;
+  esteVaccin: boolean;
+  activ: boolean;
+  stareStoc: StareStoc;
 }
 
 export interface ApiErrorDto {

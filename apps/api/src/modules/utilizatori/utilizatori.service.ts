@@ -75,6 +75,7 @@ export class UtilizatoriService {
     manager: EntityManager,
     role: Rol,
     medicId: number | null,
+    doctor: Medic | null,
     userId = 0,
   ): Promise<void> {
     if (role !== Rol.MEDIC) {
@@ -82,21 +83,26 @@ export class UtilizatoriService {
       return;
     }
     if (medicId === null) throw new BadRequestException('Selectați un medic activ fără cont.');
-    const doctor = await manager.getRepository(Medic).findOne({
-      where: { id: medicId },
-      lock: { mode: 'pessimistic_write' },
-    });
     if (!doctor?.activ) throw new BadRequestException('Selectați un medic activ fără cont.');
     const existing = await manager.getRepository(Utilizator).findOne({ where: { medicId } });
     if (existing && existing.id !== userId)
       throw new BadRequestException('Selectați un medic activ fără cont.');
   }
 
+  private lockDoctor(manager: EntityManager, id: number): Promise<Medic | null> {
+    return manager.getRepository(Medic).findOne({
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
+    });
+  }
+
   async create(dto: CreateUtilizatorDto): Promise<UtilizatorDto> {
     const passwordHash = await hash(dto.parola, 10);
     return this.dataSource.transaction(async (manager) => {
       const medicId = dto.medicId ?? null;
-      await this.validateDoctor(manager, dto.rol, medicId);
+      const doctor =
+        dto.rol === Rol.MEDIC && medicId !== null ? await this.lockDoctor(manager, medicId) : null;
+      await this.validateDoctor(manager, dto.rol, medicId, doctor);
       const repository = manager.getRepository(Utilizator);
       const saved = await repository.save(
         repository.create({
@@ -119,23 +125,46 @@ export class UtilizatoriService {
   async update(id: number, dto: UpdateUtilizatorDto, actor: UtilizatorDto): Promise<UtilizatorDto> {
     return this.dataSource.transaction(async (manager) => {
       const repository = manager.getRepository(Utilizator);
+      const snapshot = await repository.findOne({ where: { id } });
+      if (!snapshot) throw new NotFoundException('Utilizatorul nu a fost găsit.');
+      const previousRole = snapshot.rol;
+      const previousMedicId = snapshot.medicId;
+      const role = dto.rol ?? previousRole;
+      const medicId =
+        role === Rol.MEDIC
+          ? dto.medicId === undefined
+            ? previousMedicId
+            : dto.medicId
+          : (dto.medicId ?? null);
+      const doctorIds = [...new Set([previousMedicId, medicId])]
+        .filter((doctorId): doctorId is number => doctorId !== null)
+        .sort((left, right) => left - right);
+      const doctors = new Map<number, Medic | null>();
+      // Match doctor deactivation and account creation: doctors (ascending), then account.
+      for (const doctorId of doctorIds) {
+        doctors.set(doctorId, await this.lockDoctor(manager, doctorId));
+      }
       const user = await repository.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
       if (!user) throw new NotFoundException('Utilizatorul nu a fost găsit.');
+      if (user.rol !== previousRole || user.medicId !== previousMedicId) {
+        throw new ConflictException(
+          'Contul a fost modificat între timp. Reîncărcați datele și încercați din nou.',
+        );
+      }
       if (
         id === actor.id &&
         (dto.activ === false || (dto.rol !== undefined && dto.rol !== user.rol))
       ) {
         throw new ConflictException('Nu vă puteți dezactiva sau schimba rolul propriului cont.');
       }
-      const role = dto.rol ?? user.rol;
-      const medicId =
-        role === Rol.MEDIC
-          ? dto.medicId === undefined
-            ? user.medicId
-            : dto.medicId
-          : (dto.medicId ?? null);
       if (role !== user.rol || medicId !== user.medicId || dto.activ === true) {
-        await this.validateDoctor(manager, role, medicId, user.id);
+        await this.validateDoctor(
+          manager,
+          role,
+          medicId,
+          medicId === null ? null : (doctors.get(medicId) ?? null),
+          user.id,
+        );
       }
       if (dto.email !== undefined) user.email = dto.email.trim().toLowerCase();
       if (dto.numeComplet !== undefined) user.numeComplet = dto.numeComplet.trim();

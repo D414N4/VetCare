@@ -136,7 +136,54 @@ Probleme rămase: niciuna în F2.
 
 ## F3 — Nomenclatoare
 
-Status: **neînceput**
+Status: **în lucru**
+
+- [x] Tipurile DTO shared pentru cele patru nomenclatoare.
+- [x] Medici: listă, opțiuni, creare, editare, dezactivare/reactivare.
+- [x] BR-05: refuzul dezactivării cu programări viitoare; contul asociat dezactivat tranzacțional.
+- [x] Servicii: CRUD prin dezactivare, categorii, prețuri și durate validate.
+- [x] Medicamente: catalog, filtre, selectoare active și starea exactă a stocului.
+- [x] Intrare și ajustare stoc tranzacționale, aritmetică SQL numeric, motiv în log.
+- [x] Specii: listă cu număr de animale, creare/editare/ștergere protejată BR-07.
+- [x] M3, M4, M5 și M10 specii, cu acțiuni conform rolurilor și componentele F2.
+- [x] Teste BR-04/05/06/07/50/51/52 și validări; cereri reale și browser.
+- [x] Reset, SQL seed §9 și toate cele patru verificări.
+- [ ] Revizie independentă, remedieri, commit final și tag `faza-F3`.
+
+### Gata când
+
+- [x] Toate cele patru machete funcționează cap-coadă.
+- [x] Validările, căutarea, filtrele, paginarea unde API-ul o prevede și dezactivarea sunt verificate.
+
+Verificări efectuate (2026-11-10):
+
+- Faza F3, schema, BR-04–07/50–52 și contractele API/UI recitite după închiderea F2.
+- `pnpm lint && pnpm typecheck && pnpm test && pnpm build`: cod 0;
+  **333 teste** trecute (API 239, web 92, shared 2).
+- 115 cereri curl F3 trecute: DTO-uri exacte, normalizări, CRUD, roluri, validări
+  400/403/409, selectoare active, BR-05/07 și contul asociat.
+- Intrări concurente: zece cereri de 0,01 păstrează suma exactă; limita maximă
+  refuzată fără modificare. Stările la 0,13/0,14/0,20/0,21 și pragul 0,045
+  sunt identice cu view-ul SQL.
+- Amprentele prețurilor copiate în servicii prestate și prescripții rămân identice
+  după editarea prețurilor din catalog. Sortarea numerică a stocurilor este corectă.
+- Revizie independentă: deadlock medic–cont identificat și reprodus determinist
+  cu cereri reale (200 + 500). După ordonarea lock-urilor: 200 + 200, ambele
+  înregistrări inactive; remedierea confirmată de reviewer și 10 teste noi.
+- Cele 38 de cereri curl F2 sunt repetate după remedierea integrării conturilor: trecute.
+- Browser: creare/editare/dezactivare medic și serviciu; creare/editare/ștergere
+  specie, ștergere indisponibilă pentru specia cu animale.
+- M5 în browser: creare cu formă și unitate libere, preț 20,15, stoc 2,5/minim 3;
+  intrare 1,25 → 3,75/Atenție; ajustare cu motiv → 5/Suficient. Motivul apare în log.
+- O unitate cu cifre (`testF3`) a expus o problemă a sufixului numeric; corectată
+  în toate câmpurile de stoc, cu test și aceeași probă reală: 3 rămâne 3, nu 300.
+- Cele trei roluri în M5: recepție doar intrare, medic fără operații de stoc,
+  admin toate acțiunile. Toate cele patru pagini sunt fără overflow la 375 px,
+  în ambele teme; zero erori JavaScript/avertismente pe fluxurile pozitive.
+- Reset final încheiat, seed în 5,69 s; SQL-ul literal §9 și invariantele trec.
+  Baza este din nou curată, fără fixture-urile F2/F3.
+
+Probleme rămase: numai commit-ul de închidere și tag-ul F3.
 
 ## F4 — Proprietari și animale
 
