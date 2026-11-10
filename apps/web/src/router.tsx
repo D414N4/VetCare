@@ -1,15 +1,53 @@
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter } from 'react-router';
 import { Center, Loader } from '@mantine/core';
+import { RequireAuth } from './auth/RequireAuth';
+import { RequireRole } from './auth/RequireRole';
+import { AppLayout } from './components/AppLayout';
+import { navigation } from './components/navigation';
+import { RouteErrorPage } from './features/system/RouteErrorPage';
+
+const fallback = () => (
+  <Center mih="100dvh">
+    <Loader aria-label="Se încarcă" />
+  </Center>
+);
+const inProgress = () => import('./features/system/InProgressPage');
 
 export const router = createBrowserRouter([
   {
     path: '/login',
     lazy: () => import('./features/auth/LoginPage'),
-    HydrateFallback: () => (
-      <Center mih="100dvh">
-        <Loader aria-label="Se încarcă" />
-      </Center>
-    ),
+    HydrateFallback: fallback,
+    errorElement: <RouteErrorPage />,
   },
-  { path: '*', element: <Navigate to="/login" replace /> },
+  {
+    element: <RequireAuth />,
+    HydrateFallback: fallback,
+    errorElement: <RouteErrorPage />,
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          ...navigation.map((item) => ({
+            element: <RequireRole roles={item.roles} />,
+            children: [
+              {
+                path: item.path,
+                lazy:
+                  item.path === '/administrare/utilizatori'
+                    ? () => import('./features/administrare/UtilizatoriPage')
+                    : inProgress,
+              },
+            ],
+          })),
+          ...['/consultatii/:id', '/proprietari/:id', '/animale/:id', '/facturi/:id'].map(
+            (path) => ({ path, lazy: inProgress }),
+          ),
+          { path: '/profil', lazy: () => import('./features/auth/ProfilPage') },
+          { path: '/403', lazy: () => import('./features/system/ForbiddenPage') },
+          { path: '*', lazy: () => import('./features/system/NotFoundPage') },
+        ],
+      },
+    ],
+  },
 ]);

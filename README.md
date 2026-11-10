@@ -56,7 +56,7 @@ pnpm db:reset    # șterge schema public, migrează și generează datele demo
 în `NODE_ENV=production`. Nu îl folosiți pe date reale. Datele demo sunt sintetice,
 relative la ziua curentă din România; detaliile sunt în [docs/SEED.md](docs/SEED.md).
 
-Conturile demo (autentificarea se livrează în F2):
+Conturile demo:
 
 | Rol           | Email                    | Parolă         |
 | ------------- | ------------------------ | -------------- |
@@ -66,6 +66,10 @@ Conturile demo (autentificarea se livrează în F2):
 
 Ceilalți trei medici activi au aceeași parolă de medic. Contul
 `elena.dumitrescu@vetcare.ro` este intenționat dezactivat.
+
+Autentificarea, profilul și administrarea utilizatorilor sunt disponibile din F2.
+Tokenul expiră după 8 ore; dezactivarea unui cont îi blochează imediat cererile.
+Rolul administrator poate gestiona conturile în `/administrare/utilizatori`.
 
 ## Verificare
 
