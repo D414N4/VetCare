@@ -1,5 +1,6 @@
 import type { DataSourceOptions } from 'typeorm';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
+import { DatabaseLogger } from './database.logger';
 
 export function typeormOptions(): DataSourceOptions {
   return {
@@ -11,6 +12,7 @@ export function typeormOptions(): DataSourceOptions {
     namingStrategy: new SnakeNamingStrategy(),
     synchronize: false,
     logging: ['error', 'warn'],
+    logger: new DatabaseLogger(),
     extra: { options: '-c timezone=Europe/Bucharest' },
   };
 }

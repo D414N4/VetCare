@@ -60,3 +60,34 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
   facturilor se fac în PostgreSQL `numeric`, iar `toNumber()` convertește doar rezultatul.
 - Motiv: aritmetică zecimală exactă, fără dependențe suplimentare sau corecții aproximative
   ale virgulei mobile. Rotunjirea pe linie urmează expresia `numeric(12,2)` din `v_linii_venit`.
+
+## 2026-11-10 — F2 — Selectorul pentru asocierea conturilor
+
+- Context: M10 utilizatori din F2 depinde de lista de medici, iar CRUD-ul medicilor este F3.
+- Decizie: numai endpoint-ul deja specificat `GET /medici/optiuni` este introdus în F2.
+  CRUD-ul și macheta medicilor rămân în F3; modalele de domeniu programări/vaccinări
+  se implementează în F5/F6, odată cu endpoint-urile lor.
+- Motiv: dependența necesară administrării conturilor, fără anticiparea fazelor de business.
+
+## 2026-11-10 — F2 — Parole și jurnalizare
+
+- Context: bcrypt limitează parola la 72 de octeți, nu la 72 de caractere Unicode;
+  jurnalizarea implicită TypeORM poate include hash-uri în parametrii SQL la erori.
+- Decizie: regula regex rămâne, însoțită de limita UTF-8 de 72 de octeți cu același mesaj;
+  logurile PostgreSQL păstrează nivelurile error/warn, fără SQL, parametri sau hash-uri.
+- Motiv: evitarea trunchierii parolelor și a expunerii datelor confidențiale.
+
+## 2026-11-10 — F2 — Conturile istorice
+
+- Context: seed-ul și dezactivarea unui medic păstrează contul său inactiv asociat istoricului.
+- Decizie: editarea numelui/emailului nu cere reasocierea unui cont deja inactiv;
+  selectarea altui medic sau reactivarea verifică BR-61 integral.
+- Motiv: păstrarea istoricului, fără posibilitatea autentificării cu un medic inactiv.
+
+## 2026-11-10 — F2 — Mesaje nespecificate
+
+- Context: unele situații tehnice au cod, dar nu au un mesaj exact în specificație.
+- Decizie: rol nepermis — „Nu aveți acces la această resursă.”; token expirat/invalid —
+  „Sesiunea a expirat. Autentificați-vă din nou.”; parola nouă identică —
+  „Parola nouă trebuie să fie diferită de cea curentă.”.
+- Motiv: mesaje românești explicite, fără informații confidențiale.

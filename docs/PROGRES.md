@@ -89,7 +89,50 @@ generatorului sunt explicite în `DECIZII.md`.
 
 ## F2 — Autentificare, utilizatori, aplicația de bază
 
-Status: **neînceput**
+Status: **în lucru**
+
+- [x] Tipuri API shared și validări DTO auth/utilizatori.
+- [x] Login, me, schimbare parolă; JWT 8h și verificare utilizator activ per cerere.
+- [x] Decoratori și guards globale: Public, Roles, CurrentUser; health public.
+- [x] Administrare utilizatori cu normalizare email, bcrypt, asociere medic și autoprotecție.
+- [x] Selector read-only de medici necesar administrării conturilor.
+- [x] AuthProvider, sesiune/redirect 401, login și profil funcționale.
+- [x] AppLayout, meniu/rute pe roluri și stări 403/404.
+- [x] Componente și utilitare comune UI; M10 utilizatori complet.
+- [x] Teste unitare BR-60–65, erori și roluri; cereri reale și browser pe cele trei roluri.
+- [x] Reset/SQL seed §9; lint/typecheck/test/build.
+- [ ] Revizie independentă, remedieri, commit final și tag `faza-F2`.
+
+### Gata când
+
+- [x] Cele trei conturi demo intră și văd meniul rolului lor.
+- [x] Rută interzisă: API 403 și pagina „Acces interzis” în UI.
+- [x] Testele BR-61–BR-64 trec.
+
+Verificări efectuate (2026-11-10):
+
+- Faza și contractele auth/utilizatori/UI recitite după tag-ul F1.
+- `pnpm lint && pnpm typecheck && pnpm test && pnpm build`: cod 0;
+  **219 teste** trecute (API 160, web 57, shared 2).
+- 38 cereri curl auth/utilizatori trecute: login normalizat, parole greșite, cont inactiv,
+  JWT, 400/401/403/409, CRUD conturi, unicitate email, autoprotecție și reset parolă.
+- Alte 8 cereri curl: creare cont medic cu asociere reală, schimbare rol și eliminarea
+  asocierii, aplicarea imediată a rolului din DB și refuzul tokenului unui cont dezactivat.
+- Browser integrat: cele trei conturi demo, meniurile conforme matricei UI §3.6,
+  pagina „Acces interzis” pentru recepție și medic la administrarea conturilor.
+- M10 în browser: creare, filtrare, editare și resetare parolă; autentificare cu parola
+  resetată. Profil: schimbare parolă, răspuns 204 și mesaj de succes.
+- 401 real: ștergere sesiune și revenire după login la `/profil?verificare=401`.
+- Dezactivare reală a contului aflat în browser, apoi reload: sesiunea este eliminată
+  la 403, iar `/login` rămâne accesibil. Este regresia identificată de revizia independentă;
+  remedierea și cele 5 teste noi au fost confirmate de același reviewer.
+- Zero erori JavaScript/avertismente pe fluxurile pozitive. 401/403 de test sunt
+  vizibile ca erori HTTP așteptate. Temele dark/light funcționează; fără overflow la 375 px.
+- Reset final: seed în 5,68 s, interogările literale `SEED.md` §9 și invariantele trec;
+  toate fixture-urile API/UI sunt eliminate, conturile demo rămân cele originale.
+- Jurnalul TypeORM păstrează error/warn fără a expune SQL, parametri sau hash-uri.
+
+Probleme rămase: numai commit-ul de închidere și tag-ul F2.
 
 ## F3 — Nomenclatoare
 
