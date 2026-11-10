@@ -89,7 +89,7 @@ generatorului sunt explicite în `DECIZII.md`.
 
 ## F2 — Autentificare, utilizatori, aplicația de bază
 
-Status: **în lucru**
+Status: **gata**
 
 - [x] Tipuri API shared și validări DTO auth/utilizatori.
 - [x] Login, me, schimbare parolă; JWT 8h și verificare utilizator activ per cerere.
@@ -101,7 +101,7 @@ Status: **în lucru**
 - [x] Componente și utilitare comune UI; M10 utilizatori complet.
 - [x] Teste unitare BR-60–65, erori și roluri; cereri reale și browser pe cele trei roluri.
 - [x] Reset/SQL seed §9; lint/typecheck/test/build.
-- [ ] Revizie independentă, remedieri, commit final și tag `faza-F2`.
+- [x] Revizie independentă, remedieri, commit final și tag `faza-F2`.
 
 ### Gata când
 
@@ -132,7 +132,7 @@ Verificări efectuate (2026-11-10):
   toate fixture-urile API/UI sunt eliminate, conturile demo rămân cele originale.
 - Jurnalul TypeORM păstrează error/warn fără a expune SQL, parametri sau hash-uri.
 
-Probleme rămase: numai commit-ul de închidere și tag-ul F2.
+Probleme rămase: niciuna în F2.
 
 ## F3 — Nomenclatoare
 
