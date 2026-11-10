@@ -37,7 +37,40 @@ Probleme rămase: niciuna în F0.
 
 ## F1 — Baza de date, entități, seed
 
-Status: **neînceput**
+Status: **în lucru**
+
+- [x] Migrări inline `InitialSchema` și `ReportViews`, identice cu schema de referință.
+- [x] Cele 13 entități și modulele de domeniu înregistrate.
+- [ ] DataSource CLI, reset protejat în producție, migrare la pornire și seed exportabil.
+- [x] Transformator zecimal, conversie SQL numerică, paginare/căutare și helperi de timp RO.
+- [x] ValidationPipe în română și filtrul erorilor PostgreSQL.
+- [ ] Seed determinist complet cu liste și generatoare separate; verificări automate §9.
+- [ ] Teste pentru transformări, fus orar, filtre și regulile DB implementate.
+- [ ] `db:reset` pe bază goală, repetare deterministă și interogările de acceptanță.
+- [ ] Health și Swagger reale, frontend fără regresii; lint/typecheck/test/build.
+- [ ] Revizie independentă, remedieri, commit final și tag `faza-F1`.
+
+### Gata când
+
+- [ ] `pnpm db:reset` reușește pe bază goală.
+- [ ] Toate interogările `SEED.md` §9 respectă pragurile exacte.
+- [ ] `SELECT * FROM v_rapeluri` întoarce rânduri.
+
+Verificări efectuate:
+
+- Faza și cerințele TypeORM recitite după închiderea F0.
+- `pnpm db:migrate`: cele două migrări aplicate pe baza goală; 13 tabele și 6 view-uri,
+  fus `Europe/Bucharest`.
+- Ciclu migrare → revert view-uri → revert schemă → remigrare în `vetcare_test`: cod 0.
+- Comparație nedistructivă `createSchemaBuilder().log()` cu DB reală: 13 entități,
+  **zero diferențe** de schemă.
+- Testul de identitate compară exact ambele SQL-uri inline cu `docs/schema.sql`: trecut.
+- 29 teste de helperi trecute: fus orar inclusiv zile de 23/25 ore, paginare, sortare
+  pe listă albă, căutare parametrizată, normalizare și erori exacte.
+- Lint-ul integrării: cod 0. Typecheck-ul intermediar a semnalat doar fișierul seed
+  încă în construcție; verificarea integrală se repetă după integrarea seed-ului.
+
+Probleme rămase: finalizarea seed-ului și verificările integrale de închidere F1.
 
 ## F2 — Autentificare, utilizatori, aplicația de bază
 
