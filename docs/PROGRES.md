@@ -288,7 +288,33 @@ Probleme rămase: niciuna în F5.
 
 ## F6 — Consultații și vaccinări
 
-Status: **neînceput**
+Status: **în lucru**
+
+- [ ] DTO shared și API listă/detaliu/creare consultații, din programare și de urgență.
+- [ ] Autorizare BR-23, blocarea consultației în toate mutațiile și închidere/redeschidere.
+- [ ] Servicii cu preț înghețat, cantitate și unicitate; prescripții cu stoc atomic și restituire.
+- [ ] Vaccinări în consultație și externe, rapeluri, metadate și reguli de ștergere.
+- [ ] Ecranul clinic M7, autosalvare la două secunde fără pierderea modificărilor și totaluri exacte.
+- [ ] Listele M7/M8, filtre URL, formulare comune și roluri; conectarea consultațiilor din calendar.
+- [ ] Teste BR-20–35, 0,5 × 20,15 = 10,08 și concurență reală pentru stoc și stări.
+- [ ] Fluxul real programare → consultație → linii → închidere, curl și browser, mobil/ambele teme.
+- [ ] Reset, SQL seed §9 și lint/typecheck/test/build/e2e.
+- [ ] Revizie independentă, remedieri, commit final și tag `faza-F6`.
+
+### Gata când
+
+- [ ] Fluxul programare → consultație → linii → închidere funcționează.
+- [ ] Stocul scade și revine corect.
+- [ ] Testele BR-2x și BR-3x trec.
+
+Verificări efectuate: faza F6, BR-20–35, §5.2–5.6 și §8.1–8.4 recitite;
+schema consultațiilor/liniilor/vaccinărilor și contractele API §§12–13,
+UI §§3–4 și M7/M8 recitite după închiderea F5.
+Contractele shared canonice pentru consultație, liniile sale și vaccinare sunt definite;
+lint, typecheck, cele 2 teste shared și build trec. Testele e2e extinse sunt formatate
+și trec lint-ul separat; execuția lor așteaptă integrarea API-ului F6.
+
+Probleme rămase: implementarea F6.
 
 ## F7 — Facturi / Nota 1
 

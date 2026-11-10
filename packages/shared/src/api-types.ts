@@ -144,6 +144,78 @@ export interface MedicamentDto {
   stareStoc: StareStoc;
 }
 
+export interface ServiciuPrestatDto {
+  id: number;
+  serviciuId: number;
+  denumire: string;
+  categorie: CategorieServiciu;
+  cantitate: number;
+  pretAplicat: number;
+  valoare: number;
+}
+
+export interface PrescriptieDto {
+  id: number;
+  medicamentId: number;
+  denumire: string;
+  unitateMasura: string;
+  cantitate: number;
+  doza: string;
+  durataZile: number | null;
+  instructiuni: string | null;
+  eliberat: boolean;
+  pretAplicat: number;
+  valoare: number;
+}
+
+export interface VaccinareDto {
+  id: number;
+  animalId: number;
+  animal: AnimalRef;
+  proprietar: ProprietarRef;
+  medicamentId: number;
+  vaccin: string;
+  consultatieId: number | null;
+  externa: boolean;
+  dataAdministrarii: string;
+  dataRapel: string | null;
+  serieLot: string | null;
+  observatii: string | null;
+}
+
+export interface ConsultatieListItemDto {
+  id: number;
+  dataOra: string;
+  programareId: number | null;
+  animal: AnimalRef;
+  proprietar: ProprietarRef;
+  medic: MedicRef;
+  diagnostic: string | null;
+  inchisa: boolean;
+  facturaActiva: FacturaRef | null;
+}
+
+export interface ConsultatieDto {
+  id: number;
+  programareId: number | null;
+  dataOra: string;
+  greutateKg: number | null;
+  temperatura: number | null;
+  anamneza: string | null;
+  diagnostic: string | null;
+  recomandari: string | null;
+  inchisa: boolean;
+  dataInchiderii: string | null;
+  animal: AnimalDto;
+  medic: MedicRef;
+  servicii: ServiciuPrestatDto[];
+  prescriptii: PrescriptieDto[];
+  vaccinari: VaccinareDto[];
+  totaluri: { servicii: number; medicamente: number; total: number };
+  facturaActiva: FacturaRef | null;
+  poateModifica: boolean;
+}
+
 export interface ApiErrorDto {
   statusCode: number;
   message: string;
