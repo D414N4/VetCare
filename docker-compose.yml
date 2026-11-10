@@ -1,0 +1,20 @@
+name: vetcare
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vetcare
+      POSTGRES_PASSWORD: vetcare
+      POSTGRES_DB: vetcare
+      PGDATA: /var/lib/postgresql/data/pgdata
+      TZ: Europe/Bucharest
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - ./.docker-data/postgres:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/01-test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U vetcare -d vetcare']
+      interval: 5s
+      timeout: 5s
+      retries: 10

@@ -1,0 +1,14 @@
+node_modules
+dist
+.tmp
+.pnpm-store
+.docker-data
+.turbo
+pnpm-lock.yaml
+docs/BRIEF.md
+docs/API.md
+docs/UI.md
+docs/SEED.md
+docs/RAPOARTE.md
+docs/schema.sql
+.github/copilot-instructions.md
