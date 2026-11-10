@@ -232,7 +232,7 @@ Probleme rămase: niciuna în F4.
 
 ## F5 — Programări
 
-Status: **în lucru**
+Status: **gata**
 
 - [x] DTO shared și API calendar/listă/detaliu/intervale libere.
 - [x] Creare/editare și tranziții de status; validări în ordinea BR-14 → 11 → 10 → 12 → 13.
@@ -242,7 +242,7 @@ Status: **în lucru**
 - [x] Conectarea „Programare nouă” din M1/M2 la formularul comun.
 - [x] Teste BR-10–16 și granițe/DST; curl și browser inclusiv erori UI.
 - [x] Reset, SQL seed §9 și lint/typecheck/test/build.
-- [ ] Revizie independentă, remedieri, commit final și tag `faza-F5`.
+- [x] Revizie independentă, remedieri, commit final și tag `faza-F5`.
 
 ### Gata când
 
@@ -284,7 +284,7 @@ Verificări efectuate (2026-11-10):
   stoc critic/atenție 3/3, totaluri de facturi inconsistente 0.
   Calendarul administratorului se încarcă după reset fără erori; fixture-urile au dispărut.
 
-Probleme rămase: închiderea și etichetarea fazei.
+Probleme rămase: niciuna în F5.
 
 ## F6 — Consultații și vaccinări
 
