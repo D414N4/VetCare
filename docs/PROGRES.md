@@ -37,7 +37,7 @@ Probleme rămase: niciuna în F0.
 
 ## F1 — Baza de date, entități, seed
 
-Status: **în lucru**
+Status: **gata**
 
 - [x] Migrări inline `InitialSchema` și `ReportViews`, identice cu schema de referință.
 - [x] Cele 13 entități și modulele de domeniu înregistrate.
@@ -48,7 +48,7 @@ Status: **în lucru**
 - [x] Teste pentru transformări, fus orar, filtre și regulile DB implementate.
 - [x] `db:reset` pe bază goală, repetare deterministă și interogările de acceptanță.
 - [x] Health și Swagger reale, frontend fără regresii; lint/typecheck/test/build.
-- [ ] Revizie independentă, remedieri, commit final și tag `faza-F1`.
+- [x] Revizie independentă, remedieri, commit final și tag `faza-F1`.
 
 ### Gata când
 
@@ -84,8 +84,8 @@ Verificări efectuate:
 - Revizie independentă: un helper monetar nefolosit și imprecis a fost eliminat;
   remedierea a fost confirmată, fără alte constatări F1. Calculele financiare se fac în SQL numeric.
 
-Probleme rămase: închiderea și etichetarea fazei. Deciziile privind instantaneul zilnic
-și bugetul generatorului sunt explicite în `DECIZII.md`.
+Probleme rămase: niciuna în F1. Deciziile privind instantaneul zilnic și bugetul
+generatorului sunt explicite în `DECIZII.md`.
 
 ## F2 — Autentificare, utilizatori, aplicația de bază
 
