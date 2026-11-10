@@ -165,3 +165,43 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
   API-ul verifică programările, consultațiile și vaccinările și refuză cu 409
   dacă există referințe. Nu se inventează câmpuri sau rute pentru această verificare.
 - Motiv: o singură autoritate pentru integritate, cu limitarea explicată în UI.
+
+## 2026-11-10 — F5 — Acțiunile de consultație din calendar
+
+- Context: detaliul programării include deschiderea consultației, implementată în F6.
+- Decizie: acțiunea este explicit indisponibilă până la F6, fără cereri premature;
+  în F6 se conectează atât deschiderea, cât și navigarea la consultația existentă.
+- Motiv: păstrarea ordinii fazelor; programările și tranzițiile lor proprii sunt
+  implementate integral în F5.
+
+## 2026-11-10 — F5 — Editarea motivului fără mutarea programării
+
+- Context: BR-12 se referă la programări noi sau mutate; API-ul cere revalidarea
+  candidatului la PATCH, fără a detalia editarea exclusivă a metadatelor istorice.
+- Decizie: se compară medicul, începutul și durata efective. Dacă sunt neschimbate,
+  motivul poate fi editat și în trecut sau cu referințe istorice inactive.
+  BR-11, BR-10 și BR-13 rămân validate; BR-12/14 se aplică unui context nou.
+  Proprietarul animalului este verificat activ în context nou, coerent cu BR-06.
+- Motiv: aplicarea regulii de business din brief fără blocarea istoricului,
+  coerent cu editările istorice din F3/F4.
+
+## 2026-11-10 — F5 — Sloturile proprii și istoricul medicilor inactivi
+
+- Context: endpoint-ul intervalelor libere nu primește un ID de exclus, iar
+  selectorul medicilor pentru date noi trebuie să rămână limitat la active.
+- Decizie: la editare se folosește și calendarul pe zi/medic pentru calculul
+  intervalelor excluzând programarea curentă, fără parametri API noi. Calendarul
+  implicit cu toți medicii selectați citește istoricul fără filtru de medic;
+  un subset explicit păstrează filtrarea. Selectorul de creare rămâne doar activ.
+- Motiv: o durată schimbată nu trebuie blocată de propria programare, iar
+  dezactivarea unui medic nu trebuie să ascundă istoricul (BR-06).
+
+## 2026-11-10 — F5 — Izolarea verificărilor e2e
+
+- Context: scenariile §8.2 au nevoie de PostgreSQL real și de un seed minimal,
+  separat de datele demonstrative și de testele unitare simulate.
+- Decizie: `pnpm --filter api test:e2e` pornește API-ul pe loopback și port efemer,
+  resetează numai `vetcare_test`, migrează și creează seed-ul minimal. URL-ul este
+  obligatoriu, numele bazei este verificat strict și producția este refuzată.
+  Nu se modifică ceasul pentru verificările HTTP.
+- Motiv: probe repetabile fără atingerea bazei principale sau a altor proiecte.

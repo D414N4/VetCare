@@ -232,7 +232,45 @@ Probleme rămase: niciuna în F4.
 
 ## F5 — Programări
 
-Status: **neînceput**
+Status: **în lucru**
+
+- [x] DTO shared și API calendar/listă/detaliu/intervale libere.
+- [x] Creare/editare și tranziții de status; validări în ordinea BR-14 → 11 → 10 → 12 → 13.
+- [x] Lock-uri coerente cu dezactivările F3/F4 și protecție la cereri concurente.
+- [ ] FullCalendar 6.1 cu filtre, aspectul evenimentelor și vederi responsive.
+- [ ] Formular cu intervale reale, detaliu și confirmări; drag/resize cu revert.
+- [ ] Conectarea „Programare nouă” din M1/M2 la formularul comun.
+- [ ] Teste BR-10–16 și granițe/DST; curl și browser inclusiv erori UI.
+- [ ] Reset, SQL seed §9 și lint/typecheck/test/build.
+- [ ] Revizie independentă, remedieri, commit final și tag `faza-F5`.
+
+### Gata când
+
+- [ ] Toate testele de programări cerute în §8.1 trec.
+- [ ] Suprapunerea și intervalele din afara programului sunt refuzate cu mesaje clare în UI.
+
+Verificări efectuate: faza F5, §8.1, BR-10–16, schema și contractele M6 recitite
+după închiderea F4. Browserul integrat folosește `Europe/Bucharest`.
+
+Verificări intermediare (2026-11-10):
+
+- Cele patru gate-uri globale trec: **636 teste** (API 464 / 27 suite,
+  web 170 / 19 fișiere, shared 2).
+- `pnpm --filter api test:e2e`: 5 probe HTTP pe baza izolată trecute, inclusiv
+  protecția împotriva resetării unei alte baze sau în producție.
+- 86 cereri curl F5 și 8 cereri suplimentare pentru offseturile de vară/iarnă
+  și lipsa intervalelor după închiderea clinicii.
+- Trei curse reale controlate cu dezactivarea proprietarului/animalului/medicului:
+  fiecare creează programarea cu 201 și refuză dezactivarea cu 409.
+- Browser: creare, conflict concurent 409 cu mesajul exact și reîncărcarea sloturilor,
+  alăturare permisă, drag confirmat, renunțare cu revert, conflict la mutare cu revert,
+  resize la 75 minute păstrat la editare, editare doar motiv în trecut.
+- Extindere proprie 30→45 permisă la aceeași oră; 90 minute în conflict nu sunt oferite.
+- Revizie independentă: trei constatări remediate și confirmate închise.
+  Verificarea directă suplimentară a găsit folosirea fusului browserului în calendar.
+
+Probleme rămase: corectarea calendarului pentru orice fus al browserului,
+verificările mobile/roluri/istoric inactiv, resetul și verificările finale.
 
 ## F6 — Consultații și vaccinări
 
