@@ -14,7 +14,7 @@ starea implementării și verificările sunt în [docs/PROGRES.md](docs/PROGRES.
 cp apps/api/.env.example apps/api/.env
 pnpm install
 pnpm db:up
-# De la F1: pnpm db:reset
+pnpm db:reset
 pnpm dev
 ```
 
@@ -26,9 +26,15 @@ PostgreSQL 16 rulează numai în proiectul Compose `vetcare`; datele sunt în
 
 ### Toolchain exclusiv local (opțional)
 
-Dacă Node 22 și pnpm 10 nu sunt disponibile, se pot instala local în `.tmp/toolchain`,
-fără instalări globale. În această sesiune au fost provisionate astfel. Activați-le
-pentru terminalul curent:
+Dacă Node 22 și pnpm 10 nu sunt disponibile, instalați-le exclusiv în proiect:
+
+```bash
+npm install --prefix .tmp/toolchain --cache .tmp/npm-cache --no-audit --no-fund node@22 pnpm@10.15.1
+```
+
+Dacă npm raportează blocarea scriptului de instalare al pachetului `node`, aprobați
+numai acel pachet: `npm install-scripts approve node --prefix .tmp/toolchain --cache .tmp/npm-cache`.
+Activați toolchain-ul pentru terminalul curent:
 
 ```bash
 export PATH="$PWD/.tmp/toolchain/node_modules/.bin:$PATH"
@@ -37,6 +43,29 @@ pnpm --version
 ```
 
 Cache-urile și store-ul sunt locale și ignorate de git. Nu comiteți `.env`.
+
+## Baza de date și seed
+
+```bash
+pnpm db:migrate  # aplică doar migrările noi, fără synchronize
+pnpm db:seed     # acceptă exclusiv o bază migrată și goală
+pnpm db:reset    # șterge schema public, migrează și generează datele demo
+```
+
+`db:reset` este distructiv pentru baza configurată în `DATABASE_URL` și este refuzat
+în `NODE_ENV=production`. Nu îl folosiți pe date reale. Datele demo sunt sintetice,
+relative la ziua curentă din România; detaliile sunt în [docs/SEED.md](docs/SEED.md).
+
+Conturile demo (autentificarea se livrează în F2):
+
+| Rol           | Email                    | Parolă         |
+| ------------- | ------------------------ | -------------- |
+| Administrator | `admin@vetcare.ro`       | `Admin123!`    |
+| Recepție      | `receptie@vetcare.ro`    | `Receptie123!` |
+| Medic         | `ana.popescu@vetcare.ro` | `Medic123!`    |
+
+Ceilalți trei medici activi au aceeași parolă de medic. Contul
+`elena.dumitrescu@vetcare.ro` este intenționat dezactivat.
 
 ## Verificare
 

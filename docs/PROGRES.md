@@ -41,20 +41,20 @@ Status: **în lucru**
 
 - [x] Migrări inline `InitialSchema` și `ReportViews`, identice cu schema de referință.
 - [x] Cele 13 entități și modulele de domeniu înregistrate.
-- [ ] DataSource CLI, reset protejat în producție, migrare la pornire și seed exportabil.
+- [x] DataSource CLI, reset protejat în producție, migrare la pornire și seed exportabil.
 - [x] Transformator zecimal, conversie SQL numerică, paginare/căutare și helperi de timp RO.
 - [x] ValidationPipe în română și filtrul erorilor PostgreSQL.
-- [ ] Seed determinist complet cu liste și generatoare separate; verificări automate §9.
-- [ ] Teste pentru transformări, fus orar, filtre și regulile DB implementate.
-- [ ] `db:reset` pe bază goală, repetare deterministă și interogările de acceptanță.
-- [ ] Health și Swagger reale, frontend fără regresii; lint/typecheck/test/build.
+- [x] Seed determinist complet cu liste și generatoare separate; verificări automate §9.
+- [x] Teste pentru transformări, fus orar, filtre și regulile DB implementate.
+- [x] `db:reset` pe bază goală, repetare deterministă și interogările de acceptanță.
+- [x] Health și Swagger reale, frontend fără regresii; lint/typecheck/test/build.
 - [ ] Revizie independentă, remedieri, commit final și tag `faza-F1`.
 
 ### Gata când
 
-- [ ] `pnpm db:reset` reușește pe bază goală.
-- [ ] Toate interogările `SEED.md` §9 respectă pragurile exacte.
-- [ ] `SELECT * FROM v_rapeluri` întoarce rânduri.
+- [x] `pnpm db:reset` reușește pe bază goală.
+- [x] Toate interogările `SEED.md` §9 respectă pragurile exacte.
+- [x] `SELECT * FROM v_rapeluri` întoarce rânduri.
 
 Verificări efectuate:
 
@@ -69,8 +69,23 @@ Verificări efectuate:
   pe listă albă, căutare parametrizată, normalizare și erori exacte.
 - Lint-ul integrării: cod 0. Typecheck-ul intermediar a semnalat doar fișierul seed
   încă în construcție; verificarea integrală se repetă după integrarea seed-ului.
+- Verificare finală `pnpm lint && pnpm typecheck && pnpm test && pnpm build`: cod 0;
+  **141 teste** trecute (API 138, shared 2, web 1).
+- Două `pnpm db:reset` consecutive: 14 s/reset, 5,71 / 5,68 s pentru seed.
+  Amprenta SQL a tuturor rândurilor celor 13 tabele este identică, inclusiv hash-urile
+  bcrypt și momentele calendaristice.
+- SQL-ul din `SEED.md` §9 rulat literal: proprietari 300, animale 435, programări 2.805,
+  consultații 2.207, servicii prestate 3.221, prescripții 1.462, vaccinări 654, facturi 2.173.
+- Azi: 18 programări și 6 consultații deschise; rapeluri în 30 zile: 74; restante: 39.
+  Stoc critic/atenție: 3/3; facturi anulate 6, emise 41; totaluri inconsistente 0;
+  `v_rapeluri`: 527 rânduri.
+- CLI pe bază negoală și reset cu `NODE_ENV=production`: ambele refuzate, cod 1,
+  cu mesajele explicite; datele rămân intacte.
+- Revizie independentă: un helper monetar nefolosit și imprecis a fost eliminat;
+  remedierea a fost confirmată, fără alte constatări F1. Calculele financiare se fac în SQL numeric.
 
-Probleme rămase: finalizarea seed-ului și verificările integrale de închidere F1.
+Probleme rămase: închiderea și etichetarea fazei. Deciziile privind instantaneul zilnic
+și bugetul generatorului sunt explicite în `DECIZII.md`.
 
 ## F2 — Autentificare, utilizatori, aplicația de bază
 
