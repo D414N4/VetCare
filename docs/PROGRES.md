@@ -288,33 +288,88 @@ Probleme rămase: niciuna în F5.
 
 ## F6 — Consultații și vaccinări
 
-Status: **în lucru**
+Status: **gata** (tag `faza-F6`)
 
-- [ ] DTO shared și API listă/detaliu/creare consultații, din programare și de urgență.
-- [ ] Autorizare BR-23, blocarea consultației în toate mutațiile și închidere/redeschidere.
-- [ ] Servicii cu preț înghețat, cantitate și unicitate; prescripții cu stoc atomic și restituire.
-- [ ] Vaccinări în consultație și externe, rapeluri, metadate și reguli de ștergere.
-- [ ] Ecranul clinic M7, autosalvare la două secunde fără pierderea modificărilor și totaluri exacte.
-- [ ] Listele M7/M8, filtre URL, formulare comune și roluri; conectarea consultațiilor din calendar.
-- [ ] Teste BR-20–35, 0,5 × 20,15 = 10,08 și concurență reală pentru stoc și stări.
-- [ ] Fluxul real programare → consultație → linii → închidere, curl și browser, mobil/ambele teme.
-- [ ] Reset, SQL seed §9 și lint/typecheck/test/build/e2e.
-- [ ] Revizie independentă, remedieri, commit final și tag `faza-F6`.
+- [x] DTO shared și API listă/detaliu/creare consultații, din programare și de urgență.
+- [x] Autorizare BR-23, blocarea consultației în toate mutațiile și închidere/redeschidere.
+- [x] Servicii cu preț înghețat, cantitate și unicitate; prescripții cu stoc atomic și restituire.
+- [x] Vaccinări în consultație și externe, rapeluri, metadate și reguli de ștergere.
+- [x] Ecranul clinic M7, autosalvare la două secunde fără pierderea modificărilor și totaluri exacte.
+- [x] Listele M7/M8, filtre URL, formulare comune și roluri; conectarea consultațiilor din calendar.
+- [x] Teste BR-20–35, 0,5 × 20,15 = 10,08 și concurență reală pentru stoc și stări.
+- [x] Fluxul real programare → consultație → linii → închidere, curl și browser, mobil/ambele teme.
+- [x] Reset, SQL seed §9 și lint/typecheck/test/build/e2e.
+- [x] Revizie independentă, remedieri, commit final și tag `faza-F6`.
 
 ### Gata când
 
-- [ ] Fluxul programare → consultație → linii → închidere funcționează.
-- [ ] Stocul scade și revine corect.
-- [ ] Testele BR-2x și BR-3x trec.
+- [x] Fluxul programare → consultație → linii → închidere funcționează.
+- [x] Stocul scade și revine corect.
+- [x] Testele BR-2x și BR-3x trec.
 
 Verificări efectuate: faza F6, BR-20–35, §5.2–5.6 și §8.1–8.4 recitite;
 schema consultațiilor/liniilor/vaccinărilor și contractele API §§12–13,
 UI §§3–4 și M7/M8 recitite după închiderea F5.
 Contractele shared canonice pentru consultație, liniile sale și vaccinare sunt definite;
-lint, typecheck, cele 2 teste shared și build trec. Testele e2e extinse sunt formatate
-și trec lint-ul separat; execuția lor așteaptă integrarea API-ului F6.
+lint, typecheck, cele 2 teste shared și build trec.
 
-Probleme rămase: implementarea F6.
+Integrare intermediară:
+
+- Prima rulare `pnpm --filter api test:e2e`: 9 din 10 scenarii trec; BR-29
+  descoperă separatorul zecimal englezesc în mesajul stocului insuficient.
+  Fluxul clinic și rotunjirea a două jumătăți la 20,16 sunt verificate.
+- Probele curl confirmă autorizarea, căutarea, DTO-urile, prețurile înghețate,
+  ștergerea pe referințe inactive și imutabilitatea prescripției până la același
+  defect de formatare. A fost identificată separat o limită financiară F6
+  nejustificată de coloanele consultației.
+- 22 cereri curl suplimentare confirmă rollback-ul ambelor restituiri care ar
+  depăși stocul `numeric(10,2)`: linia și stocul rămân intacte.
+- Cursa reală deschidere consultație versus mutare programare, cu inserția
+  oprită prin lock PostgreSQL, întoarce 201/409 fără deadlock FK.
+- Regresia HTTP separată pentru câmpuri obligatorii nule/lipsă trece.
+  Regresia pentru programarea istorică pe referințe inactive trece;
+  consultația se deschide la momentul curent, iar urgența nouă este refuzată.
+  Suita completă extinsă la 13 scenarii trece 11; cele două eșecuri sunt
+  exact formatul BR-29 și limita derivată nejustificată. Prettier și lint-ul
+  separat al suitei trec.
+- Revizia independentă backend a identificat două probleme suplimentare:
+  ordinea incompatibilă a blocărilor la vaccinare clinică/externă și lipsa
+  unui snapshot comun între liniile și totalurile citite de GET.
+  Prima este reprodusă cu PostgreSQL real: două vaccinări concurente dau
+  201/500; testul corect cere 201/201. A doua este reprodusă de reviewer
+  prin executarea metodei reale cu dispariția unei linii între citiri.
+  Probele de integrare includ acum ambele ordini clinică/externă și citiri
+  concurente cu ștergerea liniilor; rerularea urmează remedierilor.
+- Al paisprezecelea scenariu HTTP trece separat: o consultație istorică la
+  00:30 RO, în ziua trecerii la ora de vară, produce data administrării
+  corectă, se găsește prin filtrele de zi și restituie vaccinul la ștergere.
+  Greutatea, temperatura și textele clinice se golesc explicit prin `null`.
+
+Remedieri ulterioare (commit `1954d6f`): formatul românesc în mesajul BR-29,
+eliminarea limitei financiare derivate (limita facturii se verifică în F7),
+ordinea comună a blocărilor la vaccinări și snapshot REPEATABLE READ la GET.
+
+Verificare finală F6:
+
+- `pnpm db:reset` pe bază goală: OK; SEED §9 în intervale (300 proprietari,
+  435 animale, 2834 programări, 2293 consultații, 669 vaccinări, 2260 facturi,
+  stoc 3 critic / 3 atenție / 17 ok, verificarea de coerență 0).
+- `pnpm lint && pnpm typecheck && pnpm test && pnpm build`: exit 0
+  (API 554 teste, web 205, shared 2); `pnpm --filter api test:e2e`: 14/14.
+- Cereri reale: `.tmp/F6-api-check.mjs` — 167 verificări (flux programare →
+  consultație → servicii → prescripție eliberată → vaccinare → închidere →
+  redeschidere, stocul scade și revine, 400/403/404/409 cu mesajele exacte);
+  `.tmp/F6-lock-check.mjs` — 13 curse PostgreSQL reale fără deadlock
+  (inclusiv mutarea programării înainte de deschidere: 200/403).
+- Browser (admin, medic, recepție): autosalvare, avertisment temperatură,
+  BR-34, prescripție, închidere cu rezumat, redeschidere, readonly pentru
+  consultația altui medic, M8 clinic/extern; 375 px și ambele teme fără
+  overflow; zero erori de consolă.
+- Revizie independentă: o problemă (cantitatea serviciului salvată la fiecare
+  tastă) — remediată: salvare la Enter/ieșirea din câmp, verificată în
+  browser (un singur PATCH cu valoarea finală) și cu test BR-27.
+
+Probleme rămase: niciuna în F6.
 
 ## F7 — Facturi / Nota 1
 
