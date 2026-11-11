@@ -1,5 +1,5 @@
 import type { MedicRef } from '@vetcare/shared';
-import { clinicDate, clinicNow } from './dates';
+import { calendarDay, clinicDate, clinicNow } from './dates';
 
 export const formatNumber = (value: number, decimals = 2) =>
   new Intl.NumberFormat('ro-RO', { maximumFractionDigits: decimals }).format(value);
@@ -33,8 +33,8 @@ export function formatRelativeDays(value: number) {
   return value > 0 ? `în ${days}` : `acum ${days}`;
 }
 export function formatAge(birth: string, today = clinicNow().format('YYYY-MM-DD')) {
-  const start = clinicDate(birth);
-  const end = clinicDate(today);
+  const start = calendarDay(birth);
+  const end = calendarDay(today);
   const years = Math.max(0, end.diff(start, 'year'));
   const months = Math.max(0, end.diff(start.add(years, 'year'), 'month'));
   const yearText = formatCount(years, 'an', 'ani');

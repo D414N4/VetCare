@@ -2,7 +2,7 @@ import { Button, Group, Modal, Stack } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { MedicamentSelect, useDirtyGuard } from '../../components';
-import { clinicDate } from '../../utils/dates';
+import { calendarDay, clinicDate } from '../../utils/dates';
 import { applyFormErrors } from '../../utils/errors';
 import { closeCatalogForm } from '../medici/catalog';
 import { metadataBody, metadataValidators, VaccinMetadataFields } from '../vaccinari/VaccinareForm';
@@ -23,7 +23,7 @@ export function VaccinClinicModal({
   const form = useForm({
     initialValues: {
       medicamentId: null as number | null,
-      dataRapel: clinicDate(administration).add(1, 'year').format('YYYY-MM-DD') as string | null,
+      dataRapel: calendarDay(administration).add(1, 'year').format('YYYY-MM-DD') as string | null,
       serieLot: '',
       observatii: '',
     },
@@ -88,7 +88,7 @@ export function VaccinClinicModal({
                   onClick={() =>
                     form.setFieldValue(
                       'dataRapel',
-                      clinicDate(administration).add(amount, unit).format('YYYY-MM-DD'),
+                      calendarDay(administration).add(amount, unit).format('YYYY-MM-DD'),
                     )
                   }
                 >

@@ -5,7 +5,7 @@ import { notifications } from '@mantine/notifications';
 import { useQuery } from '@tanstack/react-query';
 import type { AnimalDto, VaccinareDto } from '@vetcare/shared';
 import { AsyncEntitySelect, ErrorState, MedicamentSelect, useDirtyGuard } from '../../components';
-import { clinicNow } from '../../utils/dates';
+import { calendarDay, clinicNow } from '../../utils/dates';
 import { applyFormErrors } from '../../utils/errors';
 import { closeCatalogForm, optionalText } from '../medici/catalog';
 import { consultatieQuery } from '../consultatii/api';
@@ -58,12 +58,7 @@ export function VaccinMetadataFields({
         valueFormat="DD.MM.YYYY"
         minDate={
           validDate(administration)
-            ? clinicNow()
-                .year(Number(administration.slice(0, 4)))
-                .month(Number(administration.slice(5, 7)) - 1)
-                .date(Number(administration.slice(8, 10)))
-                .add(1, 'day')
-                .format('YYYY-MM-DD')
+            ? calendarDay(administration).add(1, 'day').format('YYYY-MM-DD')
             : undefined
         }
         value={values.dataRapel}

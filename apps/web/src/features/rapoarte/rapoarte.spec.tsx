@@ -357,6 +357,25 @@ describe('Rapoarte F8 — perioade rapide', () => {
       ['2025-09-30', '2026-03-29'],
     ]);
   });
+
+  it('R3–R6: perioadele rapide nu depind de fusul orar al browserului', () => {
+    // „Azi” vine din conversia unui moment, ca în `clinicNow()`.
+    const allPresets = (value: string) =>
+      [incasariPresets, ocuparePresets, stocPresets, speciiPresets].map((presets) =>
+        presetTable(presets(clinicDate(`${value}T10:00:00Z`))),
+      );
+    const days = ['2026-11-11', '2026-11-01', '2026-10-28', '2025-10-05', '2026-03-29'];
+    try {
+      vi.stubEnv('TZ', 'Europe/Bucharest');
+      const expected = days.map(allPresets);
+      for (const zone of ['America/New_York', 'America/Los_Angeles', 'Australia/Sydney', 'UTC']) {
+        vi.stubEnv('TZ', zone);
+        expect(days.map(allPresets), zone).toEqual(expected);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
 
 type Prescriptie = FisaPacientDto['consultatii'][number]['prescriptii'][number];

@@ -1,6 +1,6 @@
 import type { MetodaPlata, Rol, StatusFactura } from '@vetcare/shared';
 import { readCatalogParams } from '../medici/catalog';
-import { clinicNow } from '../../utils/dates';
+import { calendarDay, clinicNow } from '../../utils/dates';
 import { validDate } from '../consultatii/common';
 
 export const invoiceSorts = ['dataEmiterii', 'numar', 'total'] as const;
@@ -57,7 +57,7 @@ export function readInvoiceParams(search: URLSearchParams, rol?: Rol): InvoicePa
         ? undefined
         : de && validDate(de)
           ? de
-          : clinicNow().subtract(29, 'day').format('YYYY-MM-DD'),
+          : calendarDay().subtract(29, 'day').format('YYYY-MM-DD'),
     pana:
       pana === '' ? undefined : pana && validDate(pana) ? pana : clinicNow().format('YYYY-MM-DD'),
     status: nextStatuses(search.getAll('status')),

@@ -1,5 +1,5 @@
 import { FUS_ORAR, type ProgramareDto, type Rol } from '@vetcare/shared';
-import { clinicDate, clinicNow, dayjs } from '../../utils/dates';
+import { calendarDay, clinicDate, clinicNow, dayjs } from '../../utils/dates';
 import type { FreeSlot, UpdateProgramareBody } from './api';
 
 export const DURATIONS = [15, 30, 45, 60, 90, 120, 180, 240];
@@ -70,7 +70,7 @@ export function calendarMedicFilter(activeIds: number[], selectedIds: string[] |
 export function calendarRange(start: Date, exclusiveEnd: Date) {
   return {
     de: clinicDay(start),
-    pana: clinicDate(exclusiveEnd.toISOString()).subtract(1, 'day').format('YYYY-MM-DD'),
+    pana: calendarDay(exclusiveEnd.toISOString()).subtract(1, 'day').format('YYYY-MM-DD'),
   };
 }
 export function validateInterval(start: Date, duration: number, now = new Date()) {

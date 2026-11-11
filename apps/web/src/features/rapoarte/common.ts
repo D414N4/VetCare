@@ -2,7 +2,7 @@ import type { Dayjs } from 'dayjs';
 import { useSearchParams } from 'react-router';
 import type { RapelDto } from '@vetcare/shared';
 import type { DateRangePreset } from '../../components';
-import { clinicNow, dayjs } from '../../utils/dates';
+import { calendarDay, clinicNow, dayjs } from '../../utils/dates';
 import { formatNumber } from '../../utils/format';
 import type { PeriodParams } from './api';
 
@@ -60,38 +60,42 @@ const range = (de: Dayjs, pana: Dayjs): [string, string] => [
 ];
 /** R3: perioadele „curente” se opresc azi, ca în perioada implicită a API-ului. */
 export function incasariPresets(today = clinicNow()): DateRangePreset[] {
-  const lastMonth = today.subtract(1, 'month');
+  const day = calendarDay(today);
+  const lastMonth = day.subtract(1, 'month');
   return [
-    { label: 'Luna curentă', value: range(today.startOf('month'), today) },
+    { label: 'Luna curentă', value: range(day.startOf('month'), day) },
     { label: 'Luna trecută', value: range(lastMonth.startOf('month'), lastMonth.endOf('month')) },
-    { label: 'Ultimele 3 luni', value: range(today.subtract(2, 'month').startOf('month'), today) },
-    { label: 'Ultimele 6 luni', value: range(today.subtract(5, 'month').startOf('month'), today) },
-    { label: 'Anul curent', value: range(today.startOf('year'), today) },
+    { label: 'Ultimele 3 luni', value: range(day.subtract(2, 'month').startOf('month'), day) },
+    { label: 'Ultimele 6 luni', value: range(day.subtract(5, 'month').startOf('month'), day) },
+    { label: 'Anul curent', value: range(day.startOf('year'), day) },
   ];
 }
 /** R4: lunile întregi, pentru că ocuparea include și programările viitoare. */
 export function ocuparePresets(today = clinicNow()): DateRangePreset[] {
+  const day = calendarDay(today);
   const month = (value: Dayjs) => range(value.startOf('month'), value.endOf('month'));
   return [
-    { label: 'Săptămâna curentă', value: range(today.startOf('isoWeek'), today.endOf('isoWeek')) },
-    { label: 'Luna curentă', value: month(today) },
-    { label: 'Luna trecută', value: month(today.subtract(1, 'month')) },
-    { label: 'Luna viitoare', value: month(today.add(1, 'month')) },
+    { label: 'Săptămâna curentă', value: range(day.startOf('isoWeek'), day.endOf('isoWeek')) },
+    { label: 'Luna curentă', value: month(day) },
+    { label: 'Luna trecută', value: month(day.subtract(1, 'month')) },
+    { label: 'Luna viitoare', value: month(day.add(1, 'month')) },
   ];
 }
 /** R5: perioada de consum se termină azi. */
 export function stocPresets(today = clinicNow()): DateRangePreset[] {
+  const day = calendarDay(today);
   return [30, 60, 90].map((days) => ({
     label: `Ultimele ${days} de zile`,
-    value: range(today.subtract(days - 1, 'day'), today),
+    value: range(day.subtract(days - 1, 'day'), day),
   }));
 }
 export function speciiPresets(today = clinicNow()): DateRangePreset[] {
-  const lastYear = today.subtract(1, 'year');
+  const day = calendarDay(today);
+  const lastYear = day.subtract(1, 'year');
   return [
-    { label: 'Ultimele 12 luni', value: range(lastYear.add(1, 'day'), today) },
-    { label: 'Ultimele 6 luni', value: range(today.subtract(6, 'month').add(1, 'day'), today) },
-    { label: 'Anul curent', value: range(today.startOf('year'), today) },
+    { label: 'Ultimele 12 luni', value: range(lastYear.add(1, 'day'), day) },
+    { label: 'Ultimele 6 luni', value: range(day.subtract(6, 'month').add(1, 'day'), day) },
+    { label: 'Anul curent', value: range(day.startOf('year'), day) },
     { label: 'Anul trecut', value: range(lastYear.startOf('year'), lastYear.endOf('year')) },
   ];
 }

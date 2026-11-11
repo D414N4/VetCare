@@ -1,5 +1,5 @@
 import type { ConsultatieDto, Rol } from '@vetcare/shared';
-import { clinicNow, dayjs } from '../../utils/dates';
+import { calendarDay, clinicNow, dayjs } from '../../utils/dates';
 import { readCatalogParams } from '../medici/catalog';
 import { positiveId } from '../proprietari/common';
 
@@ -53,7 +53,7 @@ export function readClinicalParams(search: URLSearchParams, vaccination = false)
         ? undefined
         : de && validDate(de)
           ? de
-          : clinicNow().subtract(29, 'day').format('YYYY-MM-DD'),
+          : calendarDay().subtract(29, 'day').format('YYYY-MM-DD'),
     pana:
       pana === '' ? undefined : pana && validDate(pana) ? pana : clinicNow().format('YYYY-MM-DD'),
     animalId: positiveId(search.get('animalId')) ?? undefined,

@@ -1,6 +1,6 @@
 import { Button, Group, Menu, SegmentedControl, Stack, Text } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
-import { clinicNow } from '../utils/dates';
+import { calendarDay } from '../utils/dates';
 
 export type ActivValue = 'true' | 'false' | 'toate';
 export function ActivFilter({
@@ -74,7 +74,7 @@ export function DateRangeFilter({
   );
 }
 function defaultPresets(): DateRangePreset[] {
-  const today = clinicNow();
+  const today = calendarDay();
   return [
     { label: 'Azi', value: [today.format('YYYY-MM-DD'), today.format('YYYY-MM-DD')] },
     {
