@@ -62,4 +62,14 @@ describe('Validarea globală', () => {
       'Identificator invalid.',
     );
   });
+
+  it('acceptă doar identificatori din domeniul cheilor integer (1–2147483647)', async () => {
+    for (const value of ['0', '-5', '1.5', '2147483648', '99999999999']) {
+      await expect(idPipe.transform(value, { type: 'param' })).rejects.toThrow(
+        'Identificator invalid.',
+      );
+    }
+    await expect(idPipe.transform('1', { type: 'param' })).resolves.toBe(1);
+    await expect(idPipe.transform('2147483647', { type: 'param' })).resolves.toBe(2147483647);
+  });
 });

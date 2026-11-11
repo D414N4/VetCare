@@ -1,4 +1,9 @@
-import { BadRequestException, ParseIntPipe, ValidationPipe } from '@nestjs/common';
+import {
+  BadRequestException,
+  ParseIntPipe,
+  ValidationPipe,
+  type ArgumentMetadata,
+} from '@nestjs/common';
 import type { ValidationError } from 'class-validator';
 
 export function validationError(errors: Record<string, string>): BadRequestException {
@@ -35,6 +40,20 @@ export function createValidationPipe(): ValidationPipe {
   });
 }
 
-export const idPipe = new ParseIntPipe({
-  exceptionFactory: () => new BadRequestException('Identificator invalid.'),
-});
+const MAX_ID = 2147483647;
+const invalidId = () => new BadRequestException('Identificator invalid.');
+
+/** `ParseIntPipe` limitat la cheile `integer` din PostgreSQL, ca depășirea să nu ajungă 500. */
+class IdPipe extends ParseIntPipe {
+  constructor() {
+    super({ exceptionFactory: invalidId });
+  }
+
+  override async transform(value: string, metadata: ArgumentMetadata): Promise<number> {
+    const id = await super.transform(value, metadata);
+    if (id < 1 || id > MAX_ID) throw invalidId();
+    return id;
+  }
+}
+
+export const idPipe = new IdPipe();

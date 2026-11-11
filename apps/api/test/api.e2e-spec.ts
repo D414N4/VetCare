@@ -1079,6 +1079,8 @@ describe('API reală — seed minimal și flux clinic F5–F7', () => {
     );
     const missing = await get('fisa-pacient/999999', admin, 404);
     expect(jsonBody(missing).message).toBe('Animalul nu a fost găsit.');
+    const overflow = await get('fisa-pacient/99999999999', admin, 400);
+    expect(jsonBody(overflow).message).toBe('Identificator invalid.');
 
     const fisa = jsonBody(await get('fisa-pacient/1', medic, 200));
     expect(objectValue(fisa.animal)).toMatchObject({ id: 1, nume: 'Rex Test', specie: 'Câine' });
