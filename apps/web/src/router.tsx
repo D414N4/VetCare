@@ -13,6 +13,7 @@ const fallback = () => (
 );
 const inProgress = () => import('./features/system/InProgressPage');
 const catalogPages: Record<string, typeof inProgress> = {
+  '/': () => import('./features/dashboard/DashboardPage'),
   '/programari': () => import('./features/programari/ProgramariPage'),
   '/consultatii': () => import('./features/consultatii/ConsultatiiPage'),
   '/vaccinari': () => import('./features/vaccinari/VaccinariPage'),

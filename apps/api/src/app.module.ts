@@ -10,6 +10,7 @@ import { HealthService } from './health.service';
 import { AnimaleModule } from './modules/animale/animale.module';
 import { ConsultatiiModule } from './modules/consultatii/consultatii.module';
 import { FacturiModule } from './modules/facturi/facturi.module';
+import { RapoarteModule } from './modules/rapoarte/rapoarte.module';
 import { MedicamenteModule } from './modules/medicamente/medicamente.module';
 import { MediciModule } from './modules/medici/medici.module';
 import { ProgramariModule } from './modules/programari/programari.module';
@@ -38,6 +39,7 @@ import { RolesGuard } from './common/guards/roles.guard';
     ConsultatiiModule,
     VaccinariModule,
     FacturiModule,
+    RapoarteModule,
   ],
   controllers: [HealthController],
   providers: [

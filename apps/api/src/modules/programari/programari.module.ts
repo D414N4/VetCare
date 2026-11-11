@@ -8,6 +8,6 @@ import { ProgramariController } from './programari.controller';
   imports: [TypeOrmModule.forFeature([Programare])],
   controllers: [ProgramariController],
   providers: [ProgramariService],
-  exports: [TypeOrmModule],
+  exports: [TypeOrmModule, ProgramariService],
 })
 export class ProgramariModule {}

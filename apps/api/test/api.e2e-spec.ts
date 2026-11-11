@@ -948,6 +948,41 @@ describe('API reală — seed minimal și flux clinic F5–F7', () => {
     expect(jsonBody(reissued).total).toBe(110.08);
   });
 
+  it('tabloul de bord diferențiază conținutul pe roluri', async () => {
+    await http.get('/api/rapoarte/tablou-de-bord').expect(401);
+    const [a, r, m] = await Promise.all(
+      [admin, receptie, medic].map(async (token) =>
+        jsonBody(
+          await http
+            .get('/api/rapoarte/tablou-de-bord')
+            .auth(token, { type: 'bearer' })
+            .expect(200),
+        ),
+      ),
+    );
+    expect(a.rol).toBe('admin');
+    expect(a.incasariUltimele6Luni).toHaveLength(6);
+    expect(a.indicatori).toEqual(
+      expect.objectContaining({
+        incasariLunaCurenta: expect.any(Number) as unknown,
+        incasariLunaAnterioara: expect.any(Number) as unknown,
+      }),
+    );
+    expect(r.rol).toBe('receptie');
+    expect(r.consultatiiDeschise).toEqual([]);
+    expect(r.incasariUltimele6Luni).toBeNull();
+    expect(r.indicatori).toEqual(
+      expect.objectContaining({ incasariLunaCurenta: null, incasariLunaAnterioara: null }),
+    );
+    expect(m.rol).toBe('medic');
+    expect(m.incasariUltimele6Luni).toBeNull();
+    for (const item of [m.programariAzi, m.consultatiiDeschise].flat() as Array<{
+      medicId?: number;
+      medic?: { id: number };
+    }>)
+      expect(item.medicId ?? item.medic?.id).toBe(1);
+  });
+
   it('BR-32–33: registrul extern păstrează zilele text și nu modifică stocul', async () => {
     const before = await stockOf(2);
     const date = addClinicDays(todayInClinic(), -7);

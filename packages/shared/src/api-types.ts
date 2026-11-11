@@ -255,6 +255,25 @@ export interface FacturiPageDto extends Paginated<FacturaListItemDto> {
   sumar: FacturiSumarDto;
 }
 
+export interface TabloDeBordDto {
+  rol: Rol;
+  indicatori: {
+    programariAzi: number;
+    programariRamaseAzi: number;
+    consultatiiDeschise: number;
+    rapeluri7Zile: number;
+    medicamenteCritice: number;
+    facturiNeplatite: number;
+    totalNeplatit: number;
+    incasariLunaCurenta: number | null;
+    incasariLunaAnterioara: number | null;
+    consultatiiDeFacturat: number;
+  };
+  programariAzi: ProgramareDto[];
+  consultatiiDeschise: ConsultatieListItemDto[];
+  incasariUltimele6Luni: Array<{ luna: string; total: number }> | null;
+}
+
 export interface ApiErrorDto {
   statusCode: number;
   message: string;
