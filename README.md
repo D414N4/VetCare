@@ -91,6 +91,18 @@ vaccinările, închiderea și redeschiderea. Medicii pot citi toate consultații
 dar le pot modifica numai pe cele proprii; recepția are doar citire.
 `/vaccinari` include registrul și vaccinările externe, care nu afectează stocul.
 
+Din F7, `/facturi` emite facturile consultațiilor închise, le încasează și le
+anulează, cu PDF pentru fiecare factură; emiterea și încasarea sunt permise
+administratorului și recepției, anularea doar administratorului. Tabloul de bord
+`/` arată indicatorii fiecărui rol.
+
+Din F8, meniul „Rapoarte” conține `/rapoarte/rapeluri` (R2), `/rapoarte/incasari`
+(R3), `/rapoarte/ocupare` (R4), `/rapoarte/stoc` (R5) și `/rapoarte/specii` (R6);
+fișa pacientului (R1) este în `/animale/:id`, cu export PDF. Administratorul vede
+toate rapoartele, recepția R1, R2 și R5, iar medicul R1, R2, R5 și R6. Filtrele
+stau în URL, perioada are cel mult un an, iar tabelele se exportă CSV (`;`,
+UTF-8 cu BOM).
+
 ## Verificare
 
 ```bash
@@ -107,6 +119,5 @@ Browserul utilizatorilor clinicii este configurat în fusul `Europe/Bucharest`.
 Calendarul FullCalendar folosește explicit adaptorul acestui fus. API-ul transmite
 momente UTC și zile `YYYY-MM-DD`; prețurile sunt finale, în lei.
 
-F0–F7 sunt livrate succesiv, cu tag-urile `faza-F0` … `faza-F7`; milestone-ul final
-verificat va avea tag-ul `nota-1`. Rapoartele complete și distribuția Docker a
-aplicațiilor apar în F8–F9, nu fac parte din acest milestone.
+F0–F8 sunt livrate succesiv, cu tag-urile `faza-F0` … `faza-F8`; milestone-ul
+Nota 1 (F0–F7) are tag-ul `nota-1`. Distribuția Docker a aplicațiilor apare în F9.

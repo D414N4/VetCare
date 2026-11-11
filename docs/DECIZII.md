@@ -559,16 +559,17 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
 - Context: R1 înlocuiește secțiunile „în lucru” din `/animale/:id` (F4);
   RAPOARTE.md descrie conținutul, nu și starea tab-urilor sau acțiunile
   pentru pacienții inactivi.
-- Decizie: tab-ul activ stă în URL (`?tab=istoric|vaccinari|greutate|
-  programari`), iar etichetele arată numărul de elemente („Istoric medical
-  (7)”). Acțiunile Editează / Dezactivează / Șterge din F4 rămân pentru
-  admin și recepție. Pentru animal sau proprietar inactiv (BR-06),
-  „Programare nouă”, „Consultație de urgență” și „Adaugă vaccinare
-  externă” sunt dezactivate, cu explicația „Animalul sau proprietarul este
-  inactiv.”. Consultația fără diagnostic are titlul „Fără diagnostic”;
-  anamneza rămâne în detaliul consultației. Rapelul efectuat are badge
-  plin, „fără rapel” badge deschis. Salvarea unei vaccinări externe
-  afișează o notificare de succes. Numele PDF-ului se ia din
+- Decizie: tab-ul activ stă în URL
+  (`?tab=istoric|vaccinari|greutate|programari`), iar etichetele arată
+  numărul de elemente („Istoric medical (7)”). Acțiunile Editează /
+  Dezactivează / Șterge din F4 rămân pentru admin și recepție. Pentru
+  animal sau proprietar inactiv (BR-06), „Programare nouă”, „Consultație
+  de urgență” și „Adaugă vaccinare externă” sunt dezactivate, cu
+  explicația „Animalul sau proprietarul este inactiv.”. Consultația fără
+  diagnostic are titlul „Fără diagnostic”; anamneza rămâne în detaliul
+  consultației. Rapelul efectuat are badge plin, „fără rapel” badge
+  deschis. Salvarea unei vaccinări externe afișează o notificare de
+  succes. Numele PDF-ului se ia din
   `Content-Disposition` (`filename*`), cu rezerva `Fisa-<nume>-<azi>.pdf`,
   pentru că CORS nu expune antetul. `rapelStatus` s-a mutat în
   `vaccinari/common.ts`, folosit de M8 și de R1.
