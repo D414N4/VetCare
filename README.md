@@ -85,6 +85,12 @@ anularea și marcarea neprezentărilor. Programarea se poate iniția și din fi�
 animalului sau detaliul proprietarului. Intervalele libere respectă programul
 clinic și rezervările existente; medicii văd numai programările proprii.
 
+Din F6, `/consultatii` permite deschiderea consultației din programare sau de
+urgență, examenul clinic cu autosalvare la două secunde, serviciile, prescripțiile,
+vaccinările, închiderea și redeschiderea. Medicii pot citi toate consultațiile,
+dar le pot modifica numai pe cele proprii; recepția are doar citire.
+`/vaccinari` include registrul și vaccinările externe, care nu afectează stocul.
+
 ## Verificare
 
 ```bash
@@ -97,9 +103,9 @@ Testele e2e folosesc `DATABASE_URL_TEST`, resetează exclusiv baza `vetcare_test
 
 ## Convenții
 
-Browserul utilizatorilor clinicii este configurat în fusul `Europe/Bucharest`
-(calendarul FullCalendar folosește fusul local). API-ul transmite momente UTC și
-zile `YYYY-MM-DD`; prețurile sunt finale, în lei.
+Browserul utilizatorilor clinicii este configurat în fusul `Europe/Bucharest`.
+Calendarul FullCalendar folosește explicit adaptorul acestui fus. API-ul transmite
+momente UTC și zile `YYYY-MM-DD`; prețurile sunt finale, în lei.
 
 F0–F7 sunt livrate succesiv, cu tag-urile `faza-F0` … `faza-F7`; milestone-ul final
 verificat va avea tag-ul `nota-1`. Rapoartele complete și distribuția Docker a

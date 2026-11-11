@@ -215,3 +215,77 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
   explicit la 09:00 în clinică. Nu se adaugă dependențe.
 - Motiv: păstrarea acelorași instanțe UTC în API, afișare corectă și reguli identice
   indiferent de fusul browserului, inclusiv în jurul schimbărilor DST.
+
+## 2026-11-10 — F6 — Statusurile mutațiilor clinice
+
+- Context: contractul precizează DTO-ul întors de mutațiile liniilor, dar nu
+  indică peste tot statusul HTTP.
+- Decizie: creările întorc 201; închiderea, redeschiderea și modificarea ori
+  ștergerea liniilor întorc 200 cu consultația completă. Ștergerea unei
+  vaccinări externe întoarce 204, coerent cu ștergerile simple existente.
+- Motiv: păstrarea DTO-urilor canonice și a convențiilor CRUD, fără rute noi.
+
+## 2026-11-10 — F6 — Consultația altui medic și antetul programării
+
+- Context: consultațiile sunt citibile de toți medicii, dar detaliul unei
+  programări a altui medic este refuzat de contractul calendarului F5.
+  `ConsultatieDto` conține ID-ul programării, nu ora și motivul acesteia.
+- Decizie: pentru un medic care citește consultația altuia, antetul păstrează
+  referința programării fără a cere detaliul restricționat ori a oferi
+  navigare neautorizată. Datele clinice rămân lizibile. Programările proprii
+  se pot încărca și când consultația este închisă.
+- Motiv: respectarea ambelor permisiuni, fără extinderea DTO-ului sau a API-ului.
+
+## 2026-11-10 — F6 — Precizia totalurilor și limitele tehnice
+
+- Context: consultația nu are coloană de total; combinația dintre cantitatea
+  și prețul valide poate depăși capacitatea unei viitoare facturi.
+- Decizie: SQL calculează și rotunjește fiecare linie înainte de însumare,
+  fără un cast care ar limita artificial totalul consultației. Două linii
+  de 0,5 × 20,15 valorează împreună 20,16. Limita coloanei facturii se
+  verifică la emitere în F7. Restituirea care ar depăși capacitatea reală
+  a coloanei stocului este refuzată explicit și tranzacția păstrează linia.
+- Motiv: fără aritmetică financiară în JavaScript, erori SQL 500 sau limite
+  de business suplimentare.
+
+## 2026-11-10 — F6 — Coerența citirilor și ordinea blocărilor
+
+- Context: GET-ul consultației citește antetul, liniile și totalurile în
+  interogări separate; vaccinarea clinică și cea externă blocau rândurile
+  în ordini diferite.
+- Decizie: detaliul consultației se citește într-o tranzacție
+  REPEATABLE READ (snapshot comun). Toate mutațiile blochează în ordinea
+  consultație → proprietar → animal → medicament; deschiderea din programare
+  blochează proprietar → animal → medici → programare.
+- Motiv: totaluri coerente cu liniile afișate și fără deadlock-uri (500)
+  la operații concurente reale.
+
+## 2026-11-10 — F6 — Prioritatea 403 față de 409 la deschiderea din programare
+
+- Context: o programare poate fi mutată la alt medic între citirea inițială
+  și blocarea rândului.
+- Decizie: după blocare, dreptul medicului asupra programării (403) se
+  verifică înaintea detectării asocierilor schimbate (409). Adminul primește
+  409 „Asocierile programării s-au schimbat între timp.”
+- Motiv: medicul nu află detalii despre programări care nu mai sunt ale lui,
+  iar răspunsul este același cu cel dat fără cursă.
+
+## 2026-11-10 — F6 — Detalii de afișare în M7
+
+- Context: UI.md nu precizează mesajul pentru recepție pe o consultație
+  deschisă și nici dimensiunea istoricului.
+- Decizie: când `poateModifica` este fals, ecranul este readonly cu mesajul
+  „Consultația aparține altui medic.” (și pentru recepție pe consultația
+  deschisă) sau „Consultația este închisă.”. „Istoric recent” arată ultimele
+  3 consultații ale animalului, fără cea curentă. „Vaccinări active” se
+  calculează din primele 100 de vaccinări ale animalului, ultima per vaccin.
+- Motiv: cea mai simplă variantă compatibilă cu rolurile și contractul API.
+
+## 2026-11-10 — F6 — Probele reale și ora fixă a seed-ului
+
+- Context: seed-ul fixează „acum” la 12:00 (decizie F1), deci dimineața
+  medicul demo poate să nu aibă programări active în ziua curentă.
+- Decizie: scripturile de verificare din `.tmp/` creează prin API o
+  programare reală pentru azi când nu găsesc una; numărul consultațiilor
+  se verifică pe intervalul din SEED §9, nu pe o valoare exactă.
+- Motiv: verificări reproductibile indiferent de ora rulării.
