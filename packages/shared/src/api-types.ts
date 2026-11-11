@@ -1,5 +1,6 @@
 import type {
   CategorieServiciu,
+  MetodaPlata,
   Rol,
   Sex,
   StareStoc,
@@ -214,6 +215,44 @@ export interface ConsultatieDto {
   totaluri: { servicii: number; medicamente: number; total: number };
   facturaActiva: FacturaRef | null;
   poateModifica: boolean;
+}
+
+export interface FacturaListItemDto {
+  id: number;
+  numar: string;
+  dataEmiterii: string;
+  total: number;
+  status: StatusFactura;
+  metodaPlata: MetodaPlata | null;
+  dataPlatii: string | null;
+  consultatieId: number;
+  animal: AnimalRef;
+  proprietar: ProprietarRef;
+  medic: MedicRef;
+}
+
+export interface LinieFacturaDto {
+  tip: 'serviciu' | 'medicament';
+  denumire: string;
+  cantitate: number;
+  unitate: string;
+  pretUnitar: number;
+  valoare: number;
+}
+
+export interface FacturaDto extends FacturaListItemDto {
+  motivAnulare: string | null;
+  linii: LinieFacturaDto[];
+  consultatie: { id: number; dataOra: string; diagnostic: string | null };
+}
+
+export interface FacturiSumarDto {
+  totalEmise: number;
+  totalPlatite: number;
+}
+
+export interface FacturiPageDto extends Paginated<FacturaListItemDto> {
+  sumar: FacturiSumarDto;
 }
 
 export interface ApiErrorDto {
