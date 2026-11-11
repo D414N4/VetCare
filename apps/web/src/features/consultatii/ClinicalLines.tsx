@@ -13,6 +13,45 @@ import { VaccinareEditModal } from '../vaccinari/VaccinareForm';
 
 export const validServiceQuantity = (value: number | string) =>
   Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 99;
+export const quantityToCommit = (draft: number | string, current: number) =>
+  validServiceQuantity(draft) && Number(draft) !== current ? Number(draft) : null;
+
+function ServiceQuantityInput({
+  label,
+  quantity,
+  disabled,
+  onCommit,
+}: {
+  label: string;
+  quantity: number;
+  disabled: boolean;
+  onCommit: (value: number) => void;
+}) {
+  // Typing produces intermediate values (12 → 1 → 15); only the final value is saved.
+  const [draft, setDraft] = useState<number | string>(quantity);
+  const commit = () => {
+    const value = quantityToCommit(draft, quantity);
+    if (value === null) setDraft(quantity);
+    else onCommit(value);
+  };
+  return (
+    <NumberInput
+      aria-label={label}
+      w={90}
+      min={1}
+      max={99}
+      allowDecimal={false}
+      value={draft}
+      disabled={disabled}
+      onChange={setDraft}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') commit();
+      }}
+    />
+  );
+}
+
 export function ClinicalLines({ dto, locked }: { dto: ConsultatieDto; locked: boolean }) {
   const mutation = useConsultatieMutation(dto.id);
   const [prescription, setPrescription] = useState<PrescriptieDto | null | undefined>();
@@ -66,26 +105,21 @@ export function ClinicalLines({ dto, locked }: { dto: ConsultatieDto; locked: bo
                       <Table.Td>{CATEGORIE_SERVICIU_LABELS[line.categorie]}</Table.Td>
                       <Table.Td>
                         {editable ? (
-                          <NumberInput
-                            aria-label={`Cantitate ${line.denumire}`}
-                            w={90}
-                            min={1}
-                            max={99}
-                            allowDecimal={false}
-                            value={line.cantitate}
+                          <ServiceQuantityInput
+                            key={`${line.id}-${line.cantitate}`}
+                            label={`Cantitate ${line.denumire}`}
+                            quantity={line.cantitate}
                             disabled={busy}
-                            onChange={(value) => {
-                              if (!validServiceQuantity(value) || Number(value) === line.cantitate)
-                                return;
+                            onCommit={(cantitate) =>
                               mutation.mutate(
                                 {
                                   method: 'patch',
                                   path: `/servicii/${line.id}`,
-                                  body: { cantitate: Number(value) },
+                                  body: { cantitate },
                                 },
                                 { onError: notifyError },
-                              );
-                            }}
+                              )
+                            }
                           />
                         ) : (
                           line.cantitate

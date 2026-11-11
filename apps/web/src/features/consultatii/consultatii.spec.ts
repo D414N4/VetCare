@@ -10,7 +10,7 @@ import {
   readonlyReason,
 } from './common';
 import { clinicalBody, validateClinical, type ClinicalValues } from './ClinicalExam';
-import { validServiceQuantity } from './ClinicalLines';
+import { quantityToCommit, validServiceQuantity } from './ClinicalLines';
 import { emergencyBody } from './UrgentaModal';
 import { prescriptionErrors, type PrescriptieValues } from './PrescriptieModal';
 import { validateAdministration, validateRapel } from '../vaccinari/VaccinareForm';
@@ -167,6 +167,13 @@ describe('Reguli M7/M8 în interfață', () => {
     expect(validServiceQuantity(0)).toBe(false);
     expect(validServiceQuantity(1.5)).toBe(false);
     expect(validServiceQuantity(100)).toBe(false);
+  });
+
+  it('BR-27: cantitatea se salvează o singură dată, doar valoarea finală validă și schimbată', () => {
+    expect(quantityToCommit(15, 12)).toBe(15);
+    expect(quantityToCommit(12, 12)).toBeNull();
+    expect(quantityToCommit('', 12)).toBeNull();
+    expect(quantityToCommit(100, 12)).toBeNull();
   });
 
   it('BR-29/BR-30: prescripția eliberată nu depășește stocul și nu acceptă vaccinuri', () => {
