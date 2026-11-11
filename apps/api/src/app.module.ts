@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { APP_GUARD } from '@nestjs/core';
+import { clinicaConfig } from './config/clinica.config';
 import { validateEnvironment } from './config/configuration';
 import { typeormOptions } from './database/typeorm.config';
 import { HealthController } from './health.controller';
@@ -23,7 +24,7 @@ import { RolesGuard } from './common/guards/roles.guard';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
+    ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment, load: [clinicaConfig] }),
     TypeOrmModule.forRootAsync({ useFactory: typeormOptions }),
     AuthModule,
     UtilizatoriModule,

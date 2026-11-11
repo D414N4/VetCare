@@ -10,6 +10,6 @@ import { ConsultatiiService } from './consultatii.service';
   imports: [TypeOrmModule.forFeature([Consultatie, ServiciuPrestat, Prescriptie])],
   controllers: [ConsultatiiController],
   providers: [ConsultatiiService],
-  exports: [TypeOrmModule],
+  exports: [TypeOrmModule, ConsultatiiService],
 })
 export class ConsultatiiModule {}

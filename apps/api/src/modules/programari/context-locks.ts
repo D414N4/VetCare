@@ -17,11 +17,7 @@ export async function lockPatientContext(
     where: { id: animalId },
     lock: { mode: 'pessimistic_write' },
   });
-  if (
-    !animal ||
-    animal.proprietarId !== snapshot.proprietarId ||
-    !owners.has(animal.proprietarId)
-  )
+  if (!animal || animal.proprietarId !== snapshot.proprietarId || !owners.has(animal.proprietarId))
     throw new ConflictException(
       'Asocierile programării s-au schimbat între timp. Reîncărcați datele și încercați din nou.',
     );
