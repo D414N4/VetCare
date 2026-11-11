@@ -18,10 +18,9 @@ import {
   validateDateRange,
 } from '../../common/time';
 import { validationError } from '../../common/validation';
-import { Animal } from '../animale/animal.entity';
 import { Consultatie } from '../consultatii/consultatie.entity';
 import { Medic } from '../medici/medic.entity';
-import { lockProprietari } from '../proprietari/proprietar-locks';
+import { lockPatientContext } from './context-locks';
 import { CreateProgramareDto } from './dto/create-programare.dto';
 import {
   QueryCalendarDto,
@@ -109,30 +108,7 @@ export class ProgramariService {
   }
 
   private async lockContext(manager: EntityManager, animalId: number, medicIds: number[]) {
-    const animals = manager.getRepository(Animal);
-    const snapshot = await animals.findOneBy({ id: animalId });
-    if (!snapshot) throw new BadRequestException('Animalul selectat nu există.');
-    const owners = await lockProprietari(manager, [snapshot.proprietarId]);
-    const animal = await animals.findOne({
-      where: { id: animalId },
-      lock: { mode: 'pessimistic_write' },
-    });
-    if (
-      !animal ||
-      animal.proprietarId !== snapshot.proprietarId ||
-      !owners.has(animal.proprietarId)
-    )
-      throw new ConflictException(CONCURRENT);
-    const medics = new Map<number, Medic>();
-    for (const id of [...new Set(medicIds)].sort((a, b) => a - b)) {
-      const medic = await manager.getRepository(Medic).findOne({
-        where: { id },
-        lock: { mode: 'pessimistic_write' },
-      });
-      if (!medic) throw new BadRequestException('Medicul selectat nu există.');
-      medics.set(id, medic);
-    }
-    return { animal, owner: owners.get(animal.proprietarId)!, medics };
+    return lockPatientContext(manager, animalId, medicIds);
   }
 
   private async validateCandidate(
