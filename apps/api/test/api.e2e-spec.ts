@@ -48,7 +48,7 @@ function businessDay(offset: number): string {
   return date;
 }
 
-describe('API reală — seed minimal și flux clinic F5–F6', () => {
+describe('API reală — seed minimal și flux clinic F5–F7', () => {
   let app: INestApplication<Server>;
   let http: ReturnType<typeof request>;
   let admin: string;
@@ -799,6 +799,153 @@ describe('API reală — seed minimal și flux clinic F5–F6', () => {
     } finally {
       await repository.delete(invoice.id);
     }
+  });
+
+  it('BR-40–45: emite, încasează, descarcă PDF, anulează și refacturează prin HTTP', async () => {
+    const created = await http
+      .post('/api/consultatii')
+      .auth(medic, { type: 'bearer' })
+      .send({ animalId: 1 })
+      .expect(201);
+    const consultatieId = idOf(created);
+    const path = `/api/consultatii/${consultatieId}`;
+    await http
+      .patch(path)
+      .auth(medic, { type: 'bearer' })
+      .send({ diagnostic: 'Facturare' })
+      .expect(200);
+    await http
+      .post(`${path}/servicii`)
+      .auth(medic, { type: 'bearer' })
+      .send({ serviciuId: 1 })
+      .expect(201);
+    await http
+      .post(`${path}/prescriptii`)
+      .auth(medic, { type: 'bearer' })
+      .send({ medicamentId: 1, cantitate: 0.5, doza: '1 ml pe zi', eliberat: true })
+      .expect(201);
+    await http
+      .post(`${path}/prescriptii`)
+      .auth(medic, { type: 'bearer' })
+      .send({ medicamentId: 1, cantitate: 3, doza: 'Rețetă', eliberat: false })
+      .expect(201);
+    const open = await http
+      .post('/api/facturi')
+      .auth(receptie, { type: 'bearer' })
+      .send({ consultatieId })
+      .expect(409);
+    expect(jsonBody(open).message).toBe(
+      'Factura se emite doar pentru o consultație închisă, fără altă factură activă.',
+    );
+    await http.post(`${path}/inchide`).auth(medic, { type: 'bearer' }).expect(200);
+    const pending = await http
+      .get('/api/facturi/de-emis')
+      .auth(receptie, { type: 'bearer' })
+      .expect(200);
+    expect((pending.body as { id: number }[]).some((row) => row.id === consultatieId)).toBe(true);
+    const stock = await stockOf(1);
+    await http
+      .post('/api/facturi')
+      .auth(medic, { type: 'bearer' })
+      .send({ consultatieId })
+      .expect(403);
+    const issued = await http
+      .post('/api/facturi')
+      .auth(receptie, { type: 'bearer' })
+      .send({ consultatieId })
+      .expect(201);
+    const invoiceId = idOf(issued);
+    const invoice = jsonBody(issued);
+    expect(invoice).toMatchObject({
+      total: 110.08,
+      status: 'emisa',
+      consultatieId,
+      motivAnulare: null,
+    });
+    expect(invoice.numar).toMatch(new RegExp(`^VC-${todayInClinic().slice(0, 4)}-\\d{6}$`));
+    expect(rowsOf(issued, 'linii')).toEqual([
+      {
+        tip: 'serviciu',
+        denumire: 'Consultație Test',
+        cantitate: 1,
+        unitate: 'buc',
+        pretUnitar: 100,
+        valoare: 100,
+      },
+      {
+        tip: 'medicament',
+        denumire: 'Meloxicam Test',
+        cantitate: 0.5,
+        unitate: 'ml',
+        pretUnitar: 20.15,
+        valoare: 10.08,
+      },
+    ]);
+    expect(await stockOf(1)).toBe(stock);
+    await http
+      .post('/api/facturi')
+      .auth(receptie, { type: 'bearer' })
+      .send({ consultatieId })
+      .expect(409);
+    await http.post(`${path}/redeschide`).auth(medic, { type: 'bearer' }).expect(409);
+    const paid = await http
+      .post(`/api/facturi/${invoiceId}/plateste`)
+      .auth(receptie, { type: 'bearer' })
+      .send({ metodaPlata: 'card' })
+      .expect(200);
+    expect(jsonBody(paid)).toMatchObject({ status: 'platita', metodaPlata: 'card' });
+    const again = await http
+      .post(`/api/facturi/${invoiceId}/plateste`)
+      .auth(receptie, { type: 'bearer' })
+      .send({ metodaPlata: 'numerar' })
+      .expect(409);
+    expect(jsonBody(again).message).toBe('Tranziție de status nepermisă.');
+    const list = await http
+      .get(
+        `/api/facturi?search=${encodeURIComponent(String(invoice.numar))}&status=platita&status=emisa`,
+      )
+      .auth(medic, { type: 'bearer' })
+      .expect(200);
+    expect(jsonBody(list)).toMatchObject({
+      total: 1,
+      sumar: { totalEmise: 0, totalPlatite: 110.08 },
+    });
+    const pdf = await http
+      .get(`/api/facturi/${invoiceId}/pdf`)
+      .auth(medic, { type: 'bearer' })
+      .buffer(true)
+      .parse((response, callback) => {
+        const chunks: Buffer[] = [];
+        response.on('data', (chunk: Buffer) => chunks.push(chunk));
+        response.on('end', () => callback(null, Buffer.concat(chunks)));
+      })
+      .expect(200);
+    expect(pdf.headers['content-type']).toBe('application/pdf');
+    expect(pdf.headers['content-disposition']).toBe(
+      `attachment; filename="Factura-${String(invoice.numar)}.pdf"`,
+    );
+    expect((pdf.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
+    await http
+      .post(`/api/facturi/${invoiceId}/anuleaza`)
+      .auth(receptie, { type: 'bearer' })
+      .send({ motiv: 'Date greșite' })
+      .expect(403);
+    const cancelled = await http
+      .post(`/api/facturi/${invoiceId}/anuleaza`)
+      .auth(admin, { type: 'bearer' })
+      .send({ motiv: '  Date greșite  ' })
+      .expect(200);
+    expect(jsonBody(cancelled)).toMatchObject({ status: 'anulata', motivAnulare: 'Date greșite' });
+    await http.post(`${path}/redeschide`).auth(medic, { type: 'bearer' }).expect(200);
+    await http.post(`${path}/inchide`).auth(medic, { type: 'bearer' }).expect(200);
+    const reissued = await http
+      .post('/api/facturi')
+      .auth(admin, { type: 'bearer' })
+      .send({ consultatieId })
+      .expect(201);
+    const sequence = (value: unknown) => Number(String(value).slice(-6));
+    expect(sequence(jsonBody(reissued).numar)).toBe(sequence(invoice.numar) + 1);
+    expect(jsonBody(reissued).total).toBe(110.08);
   });
 
   it('BR-32–33: registrul extern păstrează zilele text și nu modifică stocul', async () => {
