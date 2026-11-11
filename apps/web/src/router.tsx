@@ -24,6 +24,11 @@ const catalogPages: Record<string, typeof inProgress> = {
   '/medicamente': () => import('./features/medicamente/MedicamentePage'),
   '/facturi': () => import('./features/facturi/FacturiPage'),
   '/administrare/specii': () => import('./features/administrare/SpeciiPage'),
+  '/rapoarte/rapeluri': () => import('./features/rapoarte/RapeluriPage'),
+  '/rapoarte/incasari': () => import('./features/rapoarte/IncasariPage'),
+  '/rapoarte/ocupare': () => import('./features/rapoarte/OcuparePage'),
+  '/rapoarte/stoc': () => import('./features/rapoarte/StocPage'),
+  '/rapoarte/specii': () => import('./features/rapoarte/StatisticiSpeciiPage'),
 };
 
 export const router = createBrowserRouter([

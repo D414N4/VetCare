@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AnimalDto, ProprietarDetaliuDto, Rol } from '@vetcare/shared';
+import type { AnimalDto, FisaPacientDto, ProprietarDetaliuDto, Rol } from '@vetcare/shared';
 import { api } from '../../api/client';
 import { applyFormErrors } from '../../utils/errors';
 import { notifications } from '@mantine/notifications';
@@ -13,6 +13,7 @@ import { Component as AnimalePage } from '../animale/AnimalePage';
 import { Component as AnimalDetailPage } from '../animale/AnimalDetailPage';
 import { animalKeys, readAnimaleParams, useDeleteAnimal, useSaveAnimal } from '../animale/api';
 import { facturaKeys } from '../facturi/api';
+import { raportKeys } from '../rapoarte/api';
 import {
   invalidatePatients,
   ownerKeys,
@@ -85,6 +86,21 @@ function renderPage(
   });
   client.setQueryData(ownerKeys.detail(7), currentOwner);
   client.setQueryData(animalKeys.detail(3), animal);
+  client.setQueryData(raportKeys.fisa(3), {
+    animal,
+    proprietar: currentOwner,
+    sumar: {
+      nrConsultatii: 0,
+      ultimaConsultatie: null,
+      ultimaGreutateKg: null,
+      urmatorulRapel: null,
+      nrProgramariViitoare: 0,
+    },
+    consultatii: [],
+    vaccinari: [],
+    evolutieGreutate: [],
+    programariViitoare: [],
+  } satisfies FisaPacientDto);
   client.setQueryData(facturaKeys.list({ proprietarId: 7, pageSize: 5 }), {
     items: [
       {
@@ -129,7 +145,8 @@ describe('Pagini F4 și roluri', () => {
       [ProprietarDetailPage, '/proprietari/:id'],
       [AnimalDetailPage, '/animale/:id'],
     ] as const) {
-      const html = renderPage(Page, 'medic', path);
+      // BRIEF §6: medicul poate adăuga vaccinări externe din fișa pacientului (R1).
+      const html = renderPage(Page, 'medic', path).replaceAll('Adaugă vaccinare externă', '');
       for (const action of [
         'Editează',
         'Dezactivează',
@@ -177,7 +194,7 @@ describe('Pagini F4 și roluri', () => {
     expect(html).toContain('1.234,50 lei');
     expect(html).toContain('Plătită');
   });
-  it('afișează antetul real, fără valori medicale zero/fictive și fără cereri pentru faze viitoare', () => {
+  it('afișează fișa R1 din raport, fără placeholder-e și fără cereri suplimentare', () => {
     const get = vi.spyOn(api, 'get');
     const html = renderPage(AnimalDetailPage, 'admin', '/animale/:id');
     for (const text of [
@@ -190,18 +207,18 @@ describe('Pagini F4 și roluri', () => {
       '123456789012345',
       'Popescu Ion',
       '0722 123 456',
-      'Activ',
       'Alergie cunoscută',
       '29.03.2020',
-      'Consultații',
-      'Vaccinări',
-      'Evoluția greutății',
-      'Programări viitoare',
-      'disponibilă în F8',
+      'Istoric medical (0)',
+      'Vaccinări (0)',
+      'Greutate',
+      'Programări (0)',
+      'Nu există consultații.',
     ]) {
       expect(html).toContain(text);
     }
-    expect(html).not.toContain('0 consultații');
+    expect(html).not.toContain('disponibilă în F8');
+    expect(html).not.toContain('Inactiv');
     expect(get).not.toHaveBeenCalled();
     const ownerHtml = renderPage(ProprietarDetailPage, 'admin', '/proprietari/:id');
     expect(ownerHtml).not.toContain('Disponibilă în F5');
