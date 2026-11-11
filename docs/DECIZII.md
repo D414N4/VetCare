@@ -381,3 +381,120 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
 - Motiv: respectă contractul API fără tabel nou de linii (care ar fi cerut
   câmpuri neprevăzute de brief) și nu mai prezintă linii false pe un
   document anulat.
+
+## 2026-11-11 — F8 — Continuarea după milestone-ul Nota 1
+
+- Context: sarcina inițială se încheia la F7; după închiderea ei, cererea
+  a fost „Continuă de unde ai rămas, conform `docs/PROGRES.md`”.
+- Decizie: se lucrează la F8 (Rapoarte R1–R6), cu același proces pe fază
+  (checklist, teste, verificare reală, revizie independentă, tag `faza-F8`).
+- Motiv: F8 este următoarea fază din `docs/BRIEF.md` §9.1.
+
+## 2026-11-11 — F8 — Perioadă cu o singură limită
+
+- Context: RAPOARTE.md („Reguli comune”) spune doar „Lipsă → valorile
+  implicite din fiecare raport”, fără cazul în care lipsește numai `de` sau
+  numai `pana`.
+- Decizie: limita lipsă primește valoarea implicită a raportului pentru acea
+  limită, apoi se aplică validările comune (`pana < de` → 400, peste 366 de
+  zile → 400). `de = pana` este permis (o zi).
+- Motiv: cea mai simplă variantă compatibilă cu specificația; același
+  comportament pentru R3, R4, R5 și R6.
+
+## 2026-11-11 — F8 — Programările viitoare din R1 pentru medic
+
+- Context: R1 cere programările viitoare ale animalului „prin repository”,
+  fără filtru pe medic, dar BRIEF §6 dă medicului acces de citire „doar ale
+  lui” la programări (`GET /api/programari` aplică deja regula din F5).
+- Decizie: pentru rolul `medic`, `programariViitoare` și
+  `sumar.nrProgramariViitoare` conțin doar programările lui; admin și
+  recepție le văd pe toate.
+- Motiv: ordinea de prioritate din BRIEF §0.2; fișa nu ocolește ACL-ul
+  programărilor.
+
+## 2026-11-11 — F8 — Mesaje de validare pentru filtrele rapoartelor
+
+- Context: RAPOARTE.md dă mesajele doar pentru perioadă.
+- Decizie: R2 `zile` în afara 1–365 → „Orizontul trebuie să fie între 1 și
+  365 de zile.”; `includeRestante` → „Filtrul pentru restanțe nu este
+  valid.”; `specieId` → „Specia trebuie să fie un identificator valid.”;
+  `medicamentId` → „Vaccinul trebuie să fie un identificator valid.”; R4
+  `medicId` → „Medicul trebuie să fie un identificator valid.” (listă
+  invalidă: „Lista medicilor nu este validă.”); R5 `stareStoc` → „Starea
+  stocului nu este validă.”, `esteVaccin` → „Filtrul pentru vaccin nu este
+  valid.”. Toate răspund 400 în forma din BRIEF §5.4.
+- Motiv: mesaje în română, în stilul celor existente; parametrii invalizi
+  nu ajung în SQL.
+
+## 2026-11-11 — F8 — Rotunjiri și valori lipsă în R3
+
+- Context: formula `variatiePct` nu precizează rotunjirea; SQL-ul pentru
+  `procent` dă `NULL` când totalul perioadei este 0.
+- Decizie: `variatiePct` se rotunjește la o zecimală (jumătatea se
+  rotunjește departe de zero), `null` dacă perioada anterioară are 0;
+  `procent` `NULL` devine 0.
+- Motiv: aceeași precizie ca procentele calculate în SQL (`round(…, 1)`);
+  contractul declară `procent: number`.
+
+## 2026-11-11 — F8 — Sumare calculate în serviciu (R2, R4, R5)
+
+- Context: RAPOARTE.md cere ca sumarele R2 și R5 să fie calculate în
+  serviciu și dă `zileLucratoare` (R4) doar ca valoare folosită în SQL.
+- Decizie: R2 — `restante` = `zileRamase < 0`, `urmatoarele7Zile` =
+  `0 ≤ zileRamase ≤ 7` (ca indicatorul `rapeluri_7_zile` din tabloul de
+  bord), `faraProgramare` = `!areProgramare`. R4 — `zileLucratoare` = zilele
+  luni–vineri din perioadă, calculate în JS cu aceeași regulă ca CTE-ul
+  `zile`. R5 — SQL-ul rulează o singură dată fără filtre, sumarul se face
+  din toate rândurile (valorile în bani adunate în bani întregi), iar
+  `stareStoc` / `esteVaccin` se aplică în memorie (variantă permisă de
+  specificație).
+- Motiv: cea mai simplă implementare a definițiilor; o singură citire a
+  stocului pentru sumar și tabel.
+
+## 2026-11-11 — F8 — Instantaneu consistent pentru R3, R4 și R6
+
+- Context: R3, R4 și R6 rulează mai multe interogări; o plată sau o
+  programare salvată între ele ar putea face ca Σ pe luni ≠ total.
+- Decizie: interogările acestor rapoarte rulează secvențial într-o
+  tranzacție `REPEATABLE READ` (doar citire). R1, R2 și R5 nu au nevoie.
+- Motiv: controlul de consistență din RAPOARTE.md (Σ `peLuni` = total)
+  trebuie să fie adevărat și sub încărcare.
+
+## 2026-11-11 — F8 — Numele fișierului PDF al fișei pacientului
+
+- Context: RAPOARTE.md cere `Fisa-<NumeAnimal>-<AAAA-LL-ZZ>.pdf`, dar
+  numele poate conține spații, diacritice sau caractere nepermise în antet,
+  iar Node refuză valori de antet non-Latin-1.
+- Decizie: în nume se păstrează literele (inclusiv diacriticele), cifrele,
+  `_` și `-`; orice alt caracter devine `-` („Rex Test” → `Fisa-Rex-Test-…`),
+  iar un nume gol devine „Pacient”. `Content-Disposition` are
+  `filename="…"` ASCII (diacriticele eliminate) și, când e nevoie,
+  `filename*=UTF-8''…` (RFC 6266 / RFC 5987). Data este ziua de azi în
+  ora României.
+- Motiv: browserele salvează numele cu diacritice, clienții vechi primesc
+  varianta ASCII, iar antetul rămâne valid.
+
+## 2026-11-11 — F8 — Detaliile PDF-ului fișei pacientului
+
+- Context: §8.1 enumeră conținutul, fără coloanele exacte sau cazurile
+  goale ale fiecărei secțiuni.
+- Decizie: tabelul de vaccinări are coloanele Vaccin, Data administrării,
+  Rapel, Serie lot, Externă (Da/Nu); fără vaccinări apare „Nu există
+  vaccinări înregistrate.”. În blocul unei consultații, rândurile fără
+  valoare (greutate, temperatură, anamneză etc.) nu se afișează;
+  prescripția apare ca „Meloxicam — 0,5 ml, 0,1 ml/zi, 5 zile, eliberat”.
+  Vârsta se calculează față de ziua de azi din ora României, cu aceleași
+  forme ca în interfață („3 ani și 1 lună”, „5 luni”, „12 zile”).
+- Motiv: document lizibil, fără rânduri „—” repetate; aceleași texte ca pe
+  ecran.
+
+## 2026-11-11 — F8 — Testele rapoartelor
+
+- Context: F8 nu introduce reguli BR noi; regula de numire a testelor se
+  aplică regulilor BR-xx.
+- Decizie: testele rapoartelor sunt numite după raport („R3: …”); testul
+  stării stocului în R5 poartă și codul „BR-52”. `reflect-metadata` se
+  încarcă în setup-ul testelor unitare (după `pg-types`), pentru specurile
+  care validează DTO-uri fără să importe întâi `@nestjs/common`.
+- Motiv: trasabilitate față de RAPOARTE.md; testele de validare nu depind
+  de ordinea importurilor.

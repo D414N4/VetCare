@@ -7,7 +7,13 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository, type EntityManager } from 'typeorm';
-import { PROGRAM_CLINICA, Rol, StatusProgramare, type UtilizatorDto } from '@vetcare/shared';
+import {
+  PROGRAM_CLINICA,
+  Rol,
+  StatusProgramare,
+  type ProgramareDto,
+  type UtilizatorDto,
+} from '@vetcare/shared';
 import { applySearch, applySort, paginate } from '../../common/pagination';
 import {
   clinicDateTime,
@@ -237,6 +243,18 @@ export class ProgramariService {
       await repository.save(value);
       return toProgramareDto(await this.load(id, manager));
     });
+  }
+
+  /** R1: programările viitoare ale animalului; medicul le vede doar pe ale lui (BRIEF §6). */
+  async upcomingForAnimal(animalId: number, user: UtilizatorDto): Promise<ProgramareDto[]> {
+    const builder = this.queryBuilder()
+      .where('p.animalId = :animalId', { animalId })
+      .andWhere('p.status = :status', { status: StatusProgramare.PROGRAMATA })
+      .andWhere('p.dataOra >= now()');
+    if (user.rol === Rol.MEDIC)
+      builder.andWhere('p.medicId = :medicId', { medicId: this.ownMedic(user) });
+    const values = await builder.orderBy('p.dataOra', 'ASC').addOrderBy('p.id', 'ASC').getMany();
+    return values.map(toProgramareDto);
   }
 
   async freeSlots(query: QueryIntervaleLibereDto) {

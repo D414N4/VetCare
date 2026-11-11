@@ -274,6 +274,183 @@ export interface TabloDeBordDto {
   incasariUltimele6Luni: Array<{ luna: string; total: number }> | null;
 }
 
+export type StareRapel = 'fara' | 'efectuat' | 'restant' | 'curand' | 'valabil';
+
+export interface PerioadaRaportDto {
+  de: string;
+  pana: string;
+}
+
+export interface FisaPacientDto {
+  animal: AnimalDto;
+  proprietar: ProprietarDto;
+  sumar: {
+    nrConsultatii: number;
+    ultimaConsultatie: string | null;
+    ultimaGreutateKg: number | null;
+    urmatorulRapel: { vaccin: string; dataRapel: string } | null;
+    nrProgramariViitoare: number;
+  };
+  consultatii: Array<{
+    id: number;
+    dataOra: string;
+    medic: string;
+    inchisa: boolean;
+    greutateKg: number | null;
+    temperatura: number | null;
+    anamneza: string | null;
+    diagnostic: string | null;
+    recomandari: string | null;
+    servicii: string | null;
+    prescriptii: Array<{
+      medicament: string;
+      cantitate: number;
+      unitate: string;
+      doza: string;
+      durataZile: number | null;
+      instructiuni: string | null;
+      eliberat: boolean;
+    }>;
+  }>;
+  vaccinari: Array<{
+    id: number;
+    vaccin: string;
+    dataAdministrarii: string;
+    dataRapel: string | null;
+    serieLot: string | null;
+    observatii: string | null;
+    externa: boolean;
+    stareRapel: StareRapel;
+  }>;
+  evolutieGreutate: Array<{ data: string; greutateKg: number }>;
+  programariViitoare: ProgramareDto[];
+}
+
+export interface RapelDto {
+  vaccinareId: number;
+  animalId: number;
+  animalNume: string;
+  specieId: number;
+  specie: string;
+  proprietarId: number;
+  proprietar: string;
+  telefon: string;
+  email: string | null;
+  medicamentId: number;
+  vaccin: string;
+  dataAdministrarii: string;
+  dataRapel: string;
+  /** Negativ = restant. */
+  zileRamase: number;
+  /** Animalul are deja o programare viitoare. */
+  areProgramare: boolean;
+}
+
+export interface RapeluriDto {
+  items: RapelDto[];
+  sumar: { total: number; restante: number; urmatoarele7Zile: number; faraProgramare: number };
+}
+
+export interface IncasariDto {
+  perioada: PerioadaRaportDto;
+  sumar: {
+    totalIncasat: number;
+    nrFacturi: number;
+    valoareMedie: number;
+    totalPerioadaAnterioara: number;
+    variatiePct: number | null;
+  };
+  /** `luna` = „YYYY-MM”; toate lunile perioadei, inclusiv cele fără încasări. */
+  peLuni: Array<{ luna: string; total: number; nrFacturi: number }>;
+  peMedici: Array<{
+    medicId: number;
+    medic: string;
+    total: number;
+    nrFacturi: number;
+    procent: number;
+  }>;
+  peCategorii: Array<{
+    categorie: CategorieServiciu | 'medicamente';
+    total: number;
+    procent: number;
+  }>;
+  peMetode: Array<{ metodaPlata: MetodaPlata; total: number; nrFacturi: number }>;
+}
+
+export interface OcupareDto {
+  perioada: PerioadaRaportDto;
+  /** Zilele luni–vineri din perioadă. */
+  zileLucratoare: number;
+  medici: Array<{
+    medicId: number;
+    medic: string;
+    total: number;
+    efectuate: number;
+    programate: number;
+    anulate: number;
+    neprezentari: number;
+    minuteOcupate: number;
+    rataAnularePct: number | null;
+    rataNeprezentarePct: number | null;
+    gradOcuparePct: number | null;
+  }>;
+  /** `saptamana` = data zilei de luni. */
+  peSaptamani: Array<{
+    saptamana: string;
+    medicId: number;
+    medic: string;
+    total: number;
+    efectuate: number;
+    anulate: number;
+  }>;
+  /** 1 = luni … 5 = vineri. */
+  peZileSaptamana: Array<{ ziSaptamana: number; total: number }>;
+}
+
+export interface StocRaportDto {
+  perioada: PerioadaRaportDto;
+  sumar: {
+    critic: number;
+    atentie: number;
+    ok: number;
+    valoareStoc: number;
+    valoareConsum: number;
+  };
+  items: Array<{
+    medicamentId: number;
+    denumire: string;
+    forma: string | null;
+    unitateMasura: string;
+    esteVaccin: boolean;
+    pretUnitar: number;
+    stocCurent: number;
+    stocMinim: number;
+    stareStoc: StareStoc;
+    consumPerioada: number;
+    consumMediuZi: number;
+    zileAcoperire: number | null;
+    valoareStoc: number;
+    valoareConsum: number;
+    necesarComanda: number;
+  }>;
+}
+
+export interface SpeciiRaportDto {
+  perioada: PerioadaRaportDto;
+  totalConsultatii: number;
+  specii: Array<{
+    specieId: number;
+    specie: string;
+    pacientiActivi: number;
+    consultatii: number;
+    pacientiConsultati: number;
+    venit: number;
+    venitMediuConsultatie: number | null;
+  }>;
+  /** Cel mult 5 servicii per specie. */
+  topServicii: Array<{ specieId: number; specie: string; serviciu: string; nr: number }>;
+}
+
 export interface ApiErrorDto {
   statusCode: number;
   message: string;

@@ -445,3 +445,23 @@ liniile actuale ale consultației, care nu mai corespundeau totalului ei
 
 Probleme rămase: rapoartele R1–R6 (linkurile KPI din tabloul de bord) sunt
 pagini „În lucru” până la F8.
+
+## F8 — Rapoarte R1–R6
+
+Status: **în lucru**
+
+- [x] Contracte shared pentru R1–R6 (`FisaPacientDto`, `RapeluriDto`, `IncasariDto`, `OcupareDto`, `StocRaportDto`, `SpeciiRaportDto`).
+- [x] SQL-ul din `docs/RAPOARTE.md` în `rapoarte/sql/*.sql.ts` (câte un fișier per raport, inclusiv tabloul de bord).
+- [x] Perioade: valori implicite per raport, 400 „Data de sfârșit trebuie să fie după data de început.” / „Perioada maximă este de un an.”.
+- [x] API R1–R6 cu rolurile din BRIEF §6 și PDF-ul fișei pacientului (RAPOARTE §8.1).
+- [x] Teste unitare (perioade, sumare, mapare, PDF) și e2e (roluri, încasarea apare în R3, Σ luni = total).
+- [ ] R1 în `/animale/:id`: antet, KPI-uri, tab-urile istoric / vaccinări / greutate / programări, export PDF.
+- [ ] R2–R6: filtre în URL, KPI-uri, grafice Recharts, tabele, export CSV, stări de încărcare / gol / eroare.
+- [ ] Reset, SQL seed §9, lint/typecheck/test/build/e2e.
+- [ ] Cereri reale: fiecare raport comparat cu interogările din RAPOARTE.md pe seed; 400/401/403/404.
+- [ ] Browser: R1–R6 pe roluri, 375 px, temă întunecată, zero erori de consolă; CSV și PDF descărcate.
+- [ ] Revizie independentă, remedieri, commit final, tag `faza-F8`.
+
+### Gata când
+
+- [ ] Fiecare raport afișează date corecte pe seed (verificate cu interogările din `docs/RAPOARTE.md`), cu filtre, grafice și export.

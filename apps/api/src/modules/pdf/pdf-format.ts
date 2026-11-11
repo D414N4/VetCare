@@ -1,5 +1,5 @@
 import type { ConfigType } from 'dayjs';
-import { clinicTime } from '../../common/time';
+import { clinicTime, dayjs } from '../../common/time';
 
 const money = new Intl.NumberFormat('ro-RO', {
   minimumFractionDigits: 2,
@@ -14,3 +14,20 @@ export const pdfDateTime = (value: ConfigType) => clinicTime(value).format('DD.M
 export const pdfPhone = (value: string) => value.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
 export const pdfPerson = (person: { nume: string; prenume: string }) =>
   `${person.prenume} ${person.nume}`;
+/** Coloanele `date` sunt text `YYYY-MM-DD`; nu trec prin fusul orar. */
+export const pdfDay = (value: string) => value.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3.$2.$1');
+export const pdfBoolean = (value: boolean) => (value ? 'Da' : 'Nu');
+
+/** Aceeași regulă ca `formatAge` din web: „3 ani și 2 luni”, „5 luni”, „12 zile”. */
+export function pdfAge(birth: string, today: string): string {
+  const start = dayjs.utc(birth, 'YYYY-MM-DD', true);
+  const end = dayjs.utc(today, 'YYYY-MM-DD', true);
+  const years = Math.max(0, end.diff(start, 'year'));
+  const months = Math.max(0, end.diff(start.add(years, 'year'), 'month'));
+  const yearText = `${years} ${years === 1 ? 'an' : 'ani'}`;
+  const monthText = `${months} ${months === 1 ? 'lună' : 'luni'}`;
+  if (years) return months ? `${yearText} și ${monthText}` : yearText;
+  if (months) return monthText;
+  const days = Math.max(0, end.diff(start, 'day'));
+  return `${days} ${days === 1 ? 'zi' : 'zile'}`;
+}
