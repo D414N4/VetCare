@@ -5,7 +5,7 @@ starea implementării și verificările sunt în [docs/PROGRES.md](docs/PROGRES.
 
 ## Cerințe
 
-- Node.js 22 LTS (minimum 22.13), pnpm 10, Docker cu Compose.
+- Node.js 24 LTS, pnpm 12, Docker cu Compose.
 - Porturile locale 5432, 3000 și 5173 libere.
 
 ## Pornire în dezvoltare
@@ -26,21 +26,29 @@ PostgreSQL 16 rulează numai în proiectul Compose `vetcare`; datele sunt în
 
 ### Toolchain exclusiv local (opțional)
 
-Dacă Node 22 și pnpm 10 nu sunt disponibile, instalați-le exclusiv în proiect:
+Dacă Node 24 și pnpm 12 nu sunt disponibile, instalați-le exclusiv în proiect:
 
 ```bash
-npm install --prefix .tmp/toolchain --cache .tmp/npm-cache --no-audit --no-fund node@22 pnpm@10.15.1
+npm install --prefix .tmp/toolchain --cache .tmp/npm-cache --no-audit --no-fund node@24 pnpm@12.18.0
 ```
 
-Dacă npm raportează blocarea scriptului de instalare al pachetului `node`, aprobați
-numai acel pachet: `npm install-scripts approve node --prefix .tmp/toolchain --cache .tmp/npm-cache`.
+Dacă npm raportează blocarea scripturilor de instalare ale pachetelor `node` și `pnpm`,
+aprobați numai aceste pachete:
+`npm install-scripts approve node pnpm --prefix .tmp/toolchain --cache .tmp/npm-cache`.
 Activați toolchain-ul pentru terminalul curent:
 
 ```bash
 export PATH="$PWD/.tmp/toolchain/node_modules/.bin:$PATH"
+export pnpm_config_state_dir="$PWD/.tmp/pnpm-state"
 node --version
 pnpm --version
 ```
+
+Setările pnpm ale proiectului (store, cache, build-urile permise) sunt în
+`pnpm-workspace.yaml`. pnpm 12 citește directorul de stare doar din configurația
+globală sau din mediu, de aceea variabila `pnpm_config_state_dir` îl păstrează în proiect.
+pnpm refuză instalarea pachetelor publicate cu mai puțin de o zi în urmă
+(`minimumReleaseAge`).
 
 Cache-urile și store-ul sunt locale și ignorate de git. Nu comiteți `.env`.
 

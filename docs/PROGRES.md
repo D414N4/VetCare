@@ -554,3 +554,26 @@ Probleme rămase:
 - În afara mediului documentat (browserul clinicii în `Europe/Bucharest`):
   în câteva fusuri din emisfera sudică, o dată fără oră se afișează cu o zi
   mai devreme în duminica în care se schimbă ora locală (DECIZII.md).
+
+## Actualizare: Node.js 24 și pnpm 12
+
+Status: **gata** (după `faza-F8`, la cererea utilizatorului)
+
+- [x] BRIEF.md §2/§3, `package.json` (`packageManager`, `engines`,
+      `@types/node`), `.nvmrc`, README.
+- [x] Setările pnpm mutate din `.npmrc` și `package.json#pnpm` în
+      `pnpm-workspace.yaml` (DECIZII.md, „Node.js 24 și pnpm 12”).
+- [x] Lockfile regenerat cu pnpm 12.18.0; `pnpm install --frozen-lockfile`
+      trece fără avertismente.
+
+Verificare (Node 24.22.2, pnpm 12.18.0):
+
+- `pnpm lint && pnpm typecheck && pnpm test && pnpm build`: exit 0
+  (API 624 teste, web 295, shared 2); `pnpm --filter api test:e2e`: 17/17.
+- `pnpm db:reset`: OK; SEED §9 cu aceleași valori ca la F8 (300 / 435 /
+  2834 / 2293 / 3367 / 1525 / 669 / 2260; stoc 3 / 3 / 17; facturi 55 /
+  2199 / 6; coerență 0).
+- `pnpm dev`: `/api/health` → `{"status":"ok","db":"ok"}`; R3 implicit
+  459.377,10 lei din 1.900 de facturi, ca înainte; PDF-ul fișei → 200
+  `application/pdf`; în browser `/`, `/programari`, `/animale/1`, R3 și R6
+  se încarcă fără erori de consolă.

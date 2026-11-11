@@ -86,8 +86,8 @@ Versiunile sunt fixate pe linii majore stabile și bine documentate, ca agenții
 
 | Zonă | Pachet | Versiune |
 |---|---|---|
-| Runtime | Node.js | 22 LTS (`>=22.13`) |
-| Manager de pachete | pnpm (workspaces) | 10.x |
+| Runtime | Node.js | 24 LTS (`>=24`) |
+| Manager de pachete | pnpm (workspaces) | 12.x |
 | Monorepo | Turborepo (`turbo`) | 2.x |
 | Limbaj | TypeScript | 5.9.x (nu 6 sau 7) |
 | Backend | NestJS (`@nestjs/core`, `common`, `platform-express`) | 11.x |
@@ -144,7 +144,7 @@ vetcare/
 ├── eslint.config.mjs
 ├── .prettierrc
 ├── .editorconfig
-├── .nvmrc                        # 22
+├── .nvmrc                        # 24
 ├── .gitignore
 └── README.md
 ```
@@ -159,7 +159,7 @@ packages:
   - "packages/*"
 ```
 
-`package.json` (rădăcină, `"private": true`, `"packageManager": "pnpm@10.x"` cu versiunea exactă instalată):
+`package.json` (rădăcină, `"private": true`, `"packageManager": "pnpm@12.x"` cu versiunea exactă instalată):
 
 | Script | Comandă | Rol |
 |---|---|---|

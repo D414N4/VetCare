@@ -6,6 +6,7 @@
 - Decizie: toolchain exclusiv local în `.tmp/toolchain`, cu cache npm în `.tmp/npm-cache`
   și store pnpm în `.pnpm-store`. Fișierele acestea sunt ignorate de git.
 - Motiv: păstrarea versiunilor cerute fără instalări globale sau modificări în afara proiectului.
+- Actualizare: versiunile au fost înlocuite cu Node 24 și pnpm 12 (vezi „Node.js 24 și pnpm 12”, F8).
 
 ## 2026-11-10 — F0 — Persistența PostgreSQL
 
@@ -636,3 +637,29 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
   an în care se schimbă ora locală.
 - Motiv: perioadele și datele propuse nu depind de fusul browserului sau
   al mașinii care rulează testele, fără o dependență nouă.
+
+## 2026-11-11 — F8 — Node.js 24 și pnpm 12
+
+- Context: după închiderea F8, utilizatorul a cerut Node 24 și pnpm 12 în
+  locul versiunilor 22 și 10 și actualizarea brief-ului. Înlocuiește
+  versiunile din „Izolarea mediului” (F0); toolchain-ul rămâne local în
+  `.tmp/toolchain`.
+- Decizie: BRIEF.md §2 și §3 cer Node.js 24 LTS și pnpm 12.x;
+  `package.json` are `packageManager: pnpm@12.18.0`, `engines`
+  `node >=24 <25` și `pnpm >=12 <13`, iar `@types/node` urcă la 24;
+  `.nvmrc` este 24. pnpm 11+ nu mai citește setările din `.npmrc` (în afară
+  de autentificare) și nici câmpul `pnpm` din `package.json`, așa că ele
+  s-au mutat în `pnpm-workspace.yaml`: `storeDir`, `cacheDir`,
+  `engineStrict`, `onlyBuiltDependencies` devine `allowBuilds` (cu
+  `@parcel/watcher` și `@scarf/scarf` refuzate explicit, ca înainte), iar
+  `manage-package-manager-versions=false` devine `pmOnFail: error`;
+  `.npmrc` a fost șters. `stateDir` nu se mai poate seta în proiect: pnpm
+  are `updateNotifier: false`, iar activarea toolchain-ului din README
+  exportă `pnpm_config_state_dir=.tmp/pnpm-state`. Politica implicită
+  `minimumReleaseAge` (o zi) a respins `immer@11.2.10` (dependență a
+  recharts, publicată cu o zi înainte), rezolvat doar acesta la 11.2.9.
+  Lockfile-ul are noul format pnpm 12; în afară de `@types/node`,
+  `undici-types` și `immer`, versiunile pachetelor nu s-au schimbat.
+- Motiv: cererea explicită a utilizatorului; o versiune greșită de pnpm
+  eșuează în loc să descarce altă versiune în afara proiectului, iar
+  protecția față de pachetele abia publicate rămâne activă.
