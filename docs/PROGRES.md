@@ -448,7 +448,7 @@ pagini „În lucru” până la F8.
 
 ## F8 — Rapoarte R1–R6
 
-Status: **în lucru**
+Status: **gata** (tag `faza-F8`)
 
 - [x] Contracte shared pentru R1–R6 (`FisaPacientDto`, `RapeluriDto`, `IncasariDto`, `OcupareDto`, `StocRaportDto`, `SpeciiRaportDto`).
 - [x] SQL-ul din `docs/RAPOARTE.md` în `rapoarte/sql/*.sql.ts` (câte un fișier per raport, inclusiv tabloul de bord).
@@ -460,7 +460,7 @@ Status: **în lucru**
 - [x] Reset, SQL seed §9, lint/typecheck/test/build/e2e.
 - [x] Cereri reale: fiecare raport comparat cu interogările din RAPOARTE.md pe seed; 400/401/403/404.
 - [x] Browser: R1–R6 pe roluri, 375 px, temă întunecată, zero erori de consolă; CSV și PDF descărcate.
-- [ ] Revizie independentă, remedieri, commit final, tag `faza-F8`.
+- [x] Revizie independentă, remedieri, commit final, tag `faza-F8`.
 
 ### Gata când
 
