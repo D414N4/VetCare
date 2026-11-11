@@ -14,6 +14,8 @@ const fallback = () => (
 const inProgress = () => import('./features/system/InProgressPage');
 const catalogPages: Record<string, typeof inProgress> = {
   '/programari': () => import('./features/programari/ProgramariPage'),
+  '/consultatii': () => import('./features/consultatii/ConsultatiiPage'),
+  '/vaccinari': () => import('./features/vaccinari/VaccinariPage'),
   '/proprietari': () => import('./features/proprietari/ProprietariPage'),
   '/animale': () => import('./features/animale/AnimalePage'),
   '/medici': () => import('./features/medici/MediciPage'),
@@ -54,7 +56,11 @@ export const router = createBrowserRouter([
             lazy: () => import('./features/proprietari/ProprietarDetailPage'),
           },
           { path: '/animale/:id', lazy: () => import('./features/animale/AnimalDetailPage') },
-          ...['/consultatii/:id', '/facturi/:id'].map((path) => ({ path, lazy: inProgress })),
+          {
+            path: '/consultatii/:id',
+            lazy: () => import('./features/consultatii/ConsultatiePage'),
+          },
+          { path: '/facturi/:id', lazy: inProgress },
           { path: '/profil', lazy: () => import('./features/auth/ProfilPage') },
           { path: '/403', lazy: () => import('./features/system/ForbiddenPage') },
           { path: '*', lazy: () => import('./features/system/NotFoundPage') },

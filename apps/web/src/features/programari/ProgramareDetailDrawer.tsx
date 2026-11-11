@@ -1,14 +1,16 @@
-import { Alert, Anchor, Button, Drawer, Skeleton, Stack, Text } from '@mantine/core';
+import { Anchor, Button, Drawer, Skeleton, Stack, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import type { ProgramareDto } from '@vetcare/shared';
 import { api } from '../../api/client';
 import { useAuth } from '../../auth/useAuth';
 import { confirmAction, ErrorState, StatusBadge } from '../../components';
 import { clinicDate, clinicNow } from '../../utils/dates';
 import { formatDateTime, formatPhone, formatTime } from '../../utils/format';
+import { notifyError } from '../../utils/errors';
+import { useConsultatieMutation } from '../consultatii/api';
 import { programareKeys, useSaveProgramare } from './api';
 import { canEditProgramare, canMarkAbsent } from './calendar';
 
@@ -30,6 +32,8 @@ export function ProgramareDetailDrawer({
     queryFn: async () => (await api.get<ProgramareDto>(`/programari/${id}`)).data,
   });
   const mutation = useSaveProgramare();
+  const start = useConsultatieMutation();
+  const navigate = useNavigate();
   const appointment = query.data;
   const edit = appointment && canEditProgramare(utilizator?.rol, appointment);
   const absent = appointment && canMarkAbsent(utilizator?.rol, appointment);
@@ -133,13 +137,26 @@ export function ProgramareDetailDrawer({
               )}
             </>
           )}
-          {startConsultation && <Button disabled>Începe consultația</Button>}
-          {appointment.status === 'efectuata' && <Button disabled>Deschide consultația</Button>}
-          {(startConsultation || appointment.status === 'efectuata') && (
-            <Alert color="blue">
-              Acțiunile consultației vor fi disponibile în F6. Nu sunt încă trimise cereri pentru
-              consultații.
-            </Alert>
+          {startConsultation && (
+            <Button
+              loading={start.isPending}
+              onClick={() => {
+                start.mutate(
+                  { body: { programareId: appointment.id } },
+                  {
+                    onSuccess: (result) => void navigate(`/consultatii/${result.id}`),
+                    onError: notifyError,
+                  },
+                );
+              }}
+            >
+              Începe consultația
+            </Button>
+          )}
+          {appointment.status === 'efectuata' && appointment.consultatieId !== null && (
+            <Button component={Link} to={`/consultatii/${appointment.consultatieId}`}>
+              Deschide consultația
+            </Button>
           )}
         </Stack>
       )}

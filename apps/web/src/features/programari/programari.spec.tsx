@@ -357,7 +357,7 @@ describe('API frontend și invalidări', () => {
     expect(invalidate).not.toHaveBeenCalled();
   });
 });
-describe('Drawer: date reale, linkuri, status și F6 explicit indisponibil', () => {
+describe('Drawer: date reale, linkuri, status și acțiunile consultației', () => {
   function renderDrawer(role: Rol, overrides: Partial<ProgramareDto> = {}) {
     captured.role = role;
     captured.medicId = 2;
@@ -402,13 +402,21 @@ describe('Drawer: date reale, linkuri, status și F6 explicit indisponibil', () 
       'Creat la',
       'Marchează neprezentat',
       'Începe consultația',
-      'disponibile în F6',
     ])
       expect(html).toContain(text);
     expect(html).toContain('href="/animale/3"');
     expect(html).toContain('href="/proprietari/7"');
     expect(html).toContain('href="tel:0722123456"');
-    expect(html).toMatch(/<button[^>]*disabled[^>]*>(?:(?!<\/button>)[\s\S])*?Începe consultația/);
+    expect(html).not.toMatch(
+      /<button[^>]*disabled[^>]*>(?:(?!<\/button>)[\s\S])*?Începe consultația/,
+    );
+    expect(html).not.toContain('disponibile în F6');
+  });
+  it('programarea efectuată are link „Deschide consultația” spre consultația ei', () => {
+    const html = renderDrawer('receptie', { status: 'efectuata', consultatieId: 41 });
+    expect(html).toContain('href="/consultatii/41"');
+    expect(html).toContain('Deschide consultația');
+    expect(html).not.toContain('Începe consultația');
   });
 
   describe('Formularul comun F5: creare și editare', () => {
@@ -603,9 +611,7 @@ describe('Drawer: date reale, linkuri, status și F6 explicit indisponibil', () 
     const html = renderDrawer('admin', { status: 'efectuata', consultatieId: 99 });
     expect(html).not.toContain('Editează');
     expect(html).not.toContain('Anulează programarea');
-    expect(html).toMatch(
-      /<button[^>]*disabled[^>]*>(?:(?!<\/button>)[\s\S])*?Deschide consultația/,
-    );
+    expect(html).toContain('href="/consultatii/99"');
     expect(renderDrawer('medic')).not.toContain('Anulează programarea');
   });
 });
