@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import type { FacturaDto, Rol } from '@vetcare/shared';
+import { LINII_FACTURA_INDISPONIBILE, type FacturaDto, type Rol } from '@vetcare/shared';
 import { facturaKeys } from './api';
 import { readInvoiceParams } from './common';
 import { Component as FacturiPage } from './FacturiPage';
@@ -153,5 +153,16 @@ describe('M9 — facturi pe roluri', () => {
     });
     expect(cancelled).toContain('Motiv: Date greșite');
     expect(cancelled).not.toContain('Anulează factura');
+  });
+
+  it('BR-44: factura anulată fără linii explică de ce lipsesc și păstrează totalul', () => {
+    const html = render('admin', '/facturi/5', {
+      ...factura,
+      status: 'anulata',
+      motivAnulare: 'Date greșite',
+      linii: [],
+    });
+    expect(html).toContain(LINII_FACTURA_INDISPONIBILE);
+    expect(html).toContain('110,08 lei');
   });
 });

@@ -30,6 +30,23 @@ export const TOTAL_PREA_MARE = 'Totalul facturii depășește valoarea maximă a
 const NOT_FOUND = 'Factura nu a fost găsită.';
 const DE_EMIS_LIMIT = 100;
 
+const cents = (value: number) => Math.round(value * 100);
+
+/**
+ * Liniile se citesc live din consultație (API.md §14). După anulare consultația poate fi
+ * modificată și refacturată (BR-44); atunci liniile actuale nu mai descriu factura anulată,
+ * așa că nu se mai afișează.
+ */
+export function liniiFactura(
+  status: StatusFactura,
+  total: number,
+  linii: LinieFacturaDto[],
+): LinieFacturaDto[] {
+  if (status !== StatusFactura.ANULATA) return linii;
+  const sum = linii.reduce((acc, linie) => acc + cents(linie.valoare), 0);
+  return sum === cents(total) ? linii : [];
+}
+
 export function formatNumarFactura(sequence: number, issuedAt: Date): string {
   return `VC-${toClinicDate(issuedAt).slice(0, 4)}-${String(sequence).padStart(6, '0')}`;
 }
@@ -161,17 +178,18 @@ export class FacturiService {
        ) linii ORDER BY tip = 'medicament', id`,
       [value.consultatieId],
     );
+    const linii = lines.map((line): LinieFacturaDto => ({
+      tip: line.tip,
+      denumire: line.denumire,
+      cantitate: toNumber(line.cantitate),
+      unitate: line.unitate,
+      pretUnitar: toNumber(line.pret),
+      valoare: toNumber(line.valoare),
+    }));
     return {
       ...this.toListItem(value),
       motivAnulare: value.motivAnulare,
-      linii: lines.map((line) => ({
-        tip: line.tip,
-        denumire: line.denumire,
-        cantitate: toNumber(line.cantitate),
-        unitate: line.unitate,
-        pretUnitar: toNumber(line.pret),
-        valoare: toNumber(line.valoare),
-      })),
+      linii: liniiFactura(value.status, toNumber(value.total), linii),
       consultatie: {
         id: value.consultatie.id,
         dataOra: value.consultatie.dataOra.toISOString(),

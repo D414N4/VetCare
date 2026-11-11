@@ -1,4 +1,9 @@
-import { METODA_PLATA_LABELS, StatusFactura, type FacturaDto } from '@vetcare/shared';
+import {
+  LINII_FACTURA_INDISPONIBILE,
+  METODA_PLATA_LABELS,
+  StatusFactura,
+  type FacturaDto,
+} from '@vetcare/shared';
 import type { Content, TableCell } from 'pdfmake/interfaces';
 import type { ClinicaConfig } from '../../../config/clinica.config';
 import { pdfDate, pdfDateTime, pdfMoney, pdfPerson, pdfPhone, pdfQuantity } from '../pdf-format';
@@ -83,10 +88,12 @@ export function facturaContent({ factura, adresaClient, clinica }: FacturaPdfDat
       columnGap: 20,
       margin: [0, 0, 0, 16],
     },
-    {
-      table: { headerRows: 1, widths: [24, '*', 40, 55, 75, 75], body: [header, ...rows] },
-      layout: 'lightHorizontalLines',
-    },
+    rows.length > 0
+      ? {
+          table: { headerRows: 1, widths: [24, '*', 40, 55, 75, 75], body: [header, ...rows] },
+          layout: 'lightHorizontalLines',
+        }
+      : { text: LINII_FACTURA_INDISPONIBILE, italics: true },
     {
       text: `Total: ${pdfMoney(factura.total)} lei`,
       bold: true,

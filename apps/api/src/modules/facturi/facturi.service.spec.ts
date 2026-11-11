@@ -1,5 +1,10 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
-import { StatusFactura, type FacturaDto } from '@vetcare/shared';
+import {
+  LINII_FACTURA_INDISPONIBILE,
+  StatusFactura,
+  type FacturaDto,
+  type LinieFacturaDto,
+} from '@vetcare/shared';
 import type { DataSource, EntityManager, EntityTarget, ObjectLiteral } from 'typeorm';
 import { Consultatie } from '../consultatii/consultatie.entity';
 import type { ConsultatiiService } from '../consultatii/consultatii.service';
@@ -10,6 +15,7 @@ import {
   EMITERE_NEPERMISA,
   FacturiService,
   formatNumarFactura,
+  liniiFactura,
   TOTAL_PREA_MARE,
   TRANZITIE_NEPERMISA,
 } from './facturi.service';
@@ -232,5 +238,48 @@ describe('FacturiService', () => {
     expect(text).toContain('Motiv: Date greșite');
     expect(text).toContain('10,08');
     expect(text).toContain('Total: 10,08 lei');
+  });
+
+  it('BR-44: factura anulată nu preia liniile consultației modificate după refacturare', () => {
+    const linie = (valoare: number): LinieFacturaDto => ({
+      tip: 'serviciu',
+      denumire: 'Consultație generală',
+      cantitate: 1,
+      unitate: 'buc',
+      pretUnitar: valoare,
+      valoare,
+    });
+    const actuale = [linie(150), linie(100.1)];
+    expect(liniiFactura(StatusFactura.ANULATA, 250.1, actuale)).toBe(actuale);
+    expect(liniiFactura(StatusFactura.ANULATA, 150, actuale)).toEqual([]);
+    expect(liniiFactura(StatusFactura.EMISA, 150, actuale)).toBe(actuale);
+    expect(liniiFactura(StatusFactura.PLATITA, 150, actuale)).toBe(actuale);
+  });
+
+  it('BR-44, BR-45: PDF-ul facturii anulate fără linii explică lipsa lor', () => {
+    const text = JSON.stringify(
+      facturaContent({
+        factura: {
+          id: 1,
+          numar: 'VC-2026-000001',
+          dataEmiterii: '2026-11-10T09:00:00.000Z',
+          total: 150,
+          status: StatusFactura.ANULATA,
+          metodaPlata: null,
+          dataPlatii: null,
+          consultatieId: 9,
+          animal: { id: 1, nume: 'Tigrișor', specie: 'Pisică' },
+          proprietar: { id: 1, nume: 'Marin', prenume: 'Ioana', telefon: '0722123456' },
+          medic: { id: 1, nume: 'Popescu', prenume: 'Ana' },
+          motivAnulare: 'Date greșite',
+          linii: [],
+          consultatie: { id: 9, dataOra: '2026-11-10T08:00:00.000Z', diagnostic: null },
+        },
+        adresaClient: null,
+        clinica: { nume: 'VetCare', adresa: 'Adresă', telefon: '021', email: 'a@b.ro' },
+      }),
+    );
+    expect(text).toContain(LINII_FACTURA_INDISPONIBILE);
+    expect(text).toContain('Total: 150,00 lei');
   });
 });

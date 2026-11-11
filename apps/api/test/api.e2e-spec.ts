@@ -937,6 +937,15 @@ describe('API reală — seed minimal și flux clinic F5–F7', () => {
       .expect(200);
     expect(jsonBody(cancelled)).toMatchObject({ status: 'anulata', motivAnulare: 'Date greșite' });
     await http.post(`${path}/redeschide`).auth(medic, { type: 'bearer' }).expect(200);
+    const unchanged = jsonBody(
+      await http.get(`/api/facturi/${invoiceId}`).auth(admin, { type: 'bearer' }).expect(200),
+    );
+    expect(unchanged.linii).toHaveLength(2);
+    await http
+      .post(`${path}/servicii`)
+      .auth(medic, { type: 'bearer' })
+      .send({ serviciuId: 2 })
+      .expect(201);
     await http.post(`${path}/inchide`).auth(medic, { type: 'bearer' }).expect(200);
     const reissued = await http
       .post('/api/facturi')
@@ -945,7 +954,21 @@ describe('API reală — seed minimal și flux clinic F5–F7', () => {
       .expect(201);
     const sequence = (value: unknown) => Number(String(value).slice(-6));
     expect(sequence(jsonBody(reissued).numar)).toBe(sequence(invoice.numar) + 1);
-    expect(jsonBody(reissued).total).toBe(110.08);
+    const newTotal = jsonBody(reissued).total;
+    assert.ok(typeof newTotal === 'number' && newTotal > 110.08);
+    const sumOf = (lines: unknown) =>
+      (lines as Array<{ valoare: number }>).reduce((sum, line) => sum + line.valoare, 0);
+    expect(sumOf(jsonBody(reissued).linii)).toBeCloseTo(newTotal, 2);
+    // BR-44: the cancelled invoice keeps its frozen total and no longer shows the edited lines.
+    const old = jsonBody(
+      await http.get(`/api/facturi/${invoiceId}`).auth(admin, { type: 'bearer' }).expect(200),
+    );
+    expect(old).toMatchObject({ status: 'anulata', total: 110.08, linii: [] });
+    await http
+      .get(`/api/facturi/${invoiceId}/pdf`)
+      .auth(admin, { type: 'bearer' })
+      .expect(200)
+      .expect('Content-Type', 'application/pdf');
   });
 
   it('tabloul de bord diferențiază conținutul pe roluri', async () => {

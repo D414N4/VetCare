@@ -13,7 +13,7 @@ import {
   Title,
 } from '@mantine/core';
 import { Link, useParams } from 'react-router';
-import { METODA_PLATA_LABELS } from '@vetcare/shared';
+import { LINII_FACTURA_INDISPONIBILE, METODA_PLATA_LABELS } from '@vetcare/shared';
 import { useAuth } from '../../auth/useAuth';
 import { DateText, EmptyState, ErrorState, PageHeader, StatusBadge } from '../../components';
 import {
@@ -128,6 +128,11 @@ export function Component() {
           <Title order={4} mb="sm">
             Linii factură
           </Title>
+          {factura.linii.length === 0 && (
+            <Alert color="gray" mb="sm">
+              {LINII_FACTURA_INDISPONIBILE}
+            </Alert>
+          )}
           <Table.ScrollContainer minWidth={560}>
             <Table verticalSpacing="sm" style={{ fontVariantNumeric: 'tabular-nums' }}>
               <Table.Thead>

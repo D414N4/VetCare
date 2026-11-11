@@ -328,7 +328,8 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
   iar anul din număr este anul ei în fusul RO. Un total peste
   99.999.999,99 lei este refuzat cu 409 „Totalul facturii depășește valoarea
   maximă acceptată.” (constanta `TOTAL_PREA_MARE`). Liniile facturii se citesc
-  live din consultație (consultația facturată nu se poate modifica — BR-26).
+  live din consultație (API.md §14); cât timp factura e activă, consultația
+  nu se poate modifica (BR-26). Pentru facturile anulate, vezi mai jos.
 - Motiv: numerotare continuă fără goluri evitabile; eroare explicită în loc
   de 500 la overflow.
 
@@ -363,3 +364,20 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
   în consultația din pasul 4, înainte de închidere, și verifică că stocul nu
   se modifică; rezultatul se raportează la pasul 7.
 - Motiv: nu creează consultații de urgență rămase deschise în datele demo.
+
+## 2026-11-11 — F7 — Liniile unei facturi anulate după refacturare
+
+- Context: API.md §14 cere ca liniile facturii să fie citite din
+  `servicii_prestate` și `prescriptii`, iar `facturi.total` este înghețat
+  (BR-41). După anulare, consultația poate fi redeschisă, modificată și
+  refacturată (BR-44); liniile actuale nu mai descriu factura anulată
+  (revizia independentă F7).
+- Decizie: fără schimbare de schemă, o factură `anulata` ale cărei linii
+  actuale nu mai dau totalul înghețat (comparat în bani) se întoarce cu
+  `linii: []`. Detaliul M9 și PDF-ul afișează în locul tabelului mesajul
+  „Consultația a fost modificată după anularea facturii; liniile inițiale nu
+  mai sunt disponibile. Totalul afișat este cel de la emitere.” Facturile
+  emise și plătite își arată mereu liniile (consultația lor e blocată).
+- Motiv: respectă contractul API fără tabel nou de linii (care ar fi cerut
+  câmpuri neprevăzute de brief) și nu mai prezintă linii false pe un
+  document anulat.
