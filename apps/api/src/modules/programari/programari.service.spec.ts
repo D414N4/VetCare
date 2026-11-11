@@ -367,6 +367,19 @@ describe('ProgramariService', () => {
     expect(builder.orderBy).toHaveBeenLastCalledWith('p.dataOra', 'DESC');
   });
 
+  it('R1/ACL: programările viitoare ale animalului; medicul vede doar ale lui', async () => {
+    expect(await service.upcomingForAnimal(3, user)).toHaveLength(1);
+    expect(builder.where).toHaveBeenCalledWith('p.animalId = :animalId', { animalId: 3 });
+    expect(builder.andWhere).toHaveBeenCalledWith('p.status = :status', {
+      status: StatusProgramare.PROGRAMATA,
+    });
+    expect(builder.andWhere).toHaveBeenCalledWith('p.dataOra >= now()');
+    expect(builder.andWhere).not.toHaveBeenCalledWith('p.medicId = :medicId', expect.anything());
+    expect(builder.orderBy).toHaveBeenLastCalledWith('p.dataOra', 'ASC');
+    await service.upcomingForAnimal(3, ownUser);
+    expect(builder.andWhere).toHaveBeenCalledWith('p.medicId = :medicId', { medicId: 2 });
+  });
+
   it('ACL: detaliul altui medic este 403, medicul fără asociere nu primește date', async () => {
     await expect(service.findOne(1, { ...ownUser, medicId: 9 })).rejects.toThrow(
       'Puteți vedea doar programările proprii.',

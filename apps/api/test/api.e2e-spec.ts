@@ -73,6 +73,37 @@ describe('API reală — seed minimal și flux clinic F5–F7', () => {
     return stock;
   }
 
+  async function incasari(): Promise<{
+    totalIncasat: number;
+    nrFacturi: number;
+    luni: number[];
+    medici: number[];
+    categorii: Record<string, number>;
+    card: number;
+  }> {
+    const response = await http
+      .get('/api/rapoarte/incasari')
+      .auth(admin, { type: 'bearer' })
+      .expect(200);
+    const sumar = objectValue(jsonBody(response).sumar);
+    assert.ok(typeof sumar.totalIncasat === 'number' && typeof sumar.nrFacturi === 'number');
+    const totals = (field: string) => rowsOf(response, field).map((row) => Number(row.total));
+    return {
+      totalIncasat: sumar.totalIncasat,
+      nrFacturi: sumar.nrFacturi,
+      luni: totals('peLuni'),
+      medici: totals('peMedici'),
+      categorii: Object.fromEntries(
+        rowsOf(response, 'peCategorii').map((row) => [String(row.categorie), Number(row.total)]),
+      ),
+      card: Number(
+        rowsOf(response, 'peMetode').find((row) => row.metodaPlata === 'card')?.total ?? 0,
+      ),
+    };
+  }
+  const cents = (values: number[]) =>
+    values.reduce((sum, value) => sum + Math.round(value * 100), 0) / 100;
+
   beforeAll(async () => {
     app = await createTestApp();
     http = request(app.getHttpServer());
@@ -888,6 +919,7 @@ describe('API reală — seed minimal și flux clinic F5–F7', () => {
       .send({ consultatieId })
       .expect(409);
     await http.post(`${path}/redeschide`).auth(medic, { type: 'bearer' }).expect(409);
+    const beforePayment = await incasari();
     const paid = await http
       .post(`/api/facturi/${invoiceId}/plateste`)
       .auth(receptie, { type: 'bearer' })
@@ -900,6 +932,23 @@ describe('API reală — seed minimal și flux clinic F5–F7', () => {
       .send({ metodaPlata: 'numerar' })
       .expect(409);
     expect(jsonBody(again).message).toBe('Tranziție de status nepermisă.');
+    // BRIEF §8.2: plata apare în R3; Σ peLuni = totalIncasat (docs/RAPOARTE.md, R3).
+    const afterPayment = await incasari();
+    expect(afterPayment.totalIncasat).toBeCloseTo(beforePayment.totalIncasat + 110.08, 2);
+    expect(afterPayment.nrFacturi).toBe(beforePayment.nrFacturi + 1);
+    expect(afterPayment.luni).toHaveLength(6);
+    expect(cents(afterPayment.luni)).toBe(afterPayment.totalIncasat);
+    expect(cents(afterPayment.medici)).toBe(afterPayment.totalIncasat);
+    expect(cents(Object.values(afterPayment.categorii))).toBe(afterPayment.totalIncasat);
+    expect(afterPayment.card).toBeCloseTo(beforePayment.card + 110.08, 2);
+    expect(afterPayment.categorii.consultatie).toBeCloseTo(
+      (beforePayment.categorii.consultatie ?? 0) + 100,
+      2,
+    );
+    expect(afterPayment.categorii.medicamente).toBeCloseTo(
+      (beforePayment.categorii.medicamente ?? 0) + 10.08,
+      2,
+    );
     const list = await http
       .get(
         `/api/facturi?search=${encodeURIComponent(String(invoice.numar))}&status=platita&status=emisa`,
@@ -936,6 +985,9 @@ describe('API reală — seed minimal și flux clinic F5–F7', () => {
       .send({ motiv: '  Date greșite  ' })
       .expect(200);
     expect(jsonBody(cancelled)).toMatchObject({ status: 'anulata', motivAnulare: 'Date greșite' });
+    const afterCancel = await incasari();
+    expect(afterCancel.totalIncasat).toBe(beforePayment.totalIncasat);
+    expect(afterCancel.nrFacturi).toBe(beforePayment.nrFacturi);
     await http.post(`${path}/redeschide`).auth(medic, { type: 'bearer' }).expect(200);
     const unchanged = jsonBody(
       await http.get(`/api/facturi/${invoiceId}`).auth(admin, { type: 'bearer' }).expect(200),
@@ -1004,6 +1056,87 @@ describe('API reală — seed minimal și flux clinic F5–F7', () => {
       medic?: { id: number };
     }>)
       expect(item.medicId ?? item.medic?.id).toBe(1);
+  });
+
+  it('R1–R6: rapoartele respectă rolurile, perioadele și contractele', async () => {
+    const get = (path: string, token: string, status: number) =>
+      http.get(`/api/rapoarte/${path}`).auth(token, { type: 'bearer' }).expect(status);
+    await http.get('/api/rapoarte/rapeluri').expect(401);
+    for (const path of ['incasari', 'ocupare', 'specii']) await get(path, receptie, 403);
+    for (const path of ['incasari', 'ocupare']) await get(path, medic, 403);
+    for (const path of ['rapeluri', 'stoc', 'fisa-pacient/1']) await get(path, receptie, 200);
+    for (const path of ['rapeluri', 'stoc', 'specii', 'fisa-pacient/1'])
+      await get(path, medic, 200);
+
+    const reversed = await get('incasari?de=2026-05-02&pana=2026-05-01', admin, 400);
+    expect(jsonBody(reversed).message).toBe('Data de sfârșit trebuie să fie după data de început.');
+    const tooLong = await get('specii?de=2024-01-01&pana=2025-01-01', admin, 400);
+    expect(jsonBody(tooLong).message).toBe('Perioada maximă este de un an.');
+    await get('specii?de=2024-01-01&pana=2024-12-31', admin, 200);
+    const horizon = await get('rapeluri?zile=0', receptie, 400);
+    expect(objectValue(jsonBody(horizon).errors).zile).toBe(
+      'Orizontul trebuie să fie între 1 și 365 de zile.',
+    );
+    const missing = await get('fisa-pacient/999999', admin, 404);
+    expect(jsonBody(missing).message).toBe('Animalul nu a fost găsit.');
+
+    const fisa = jsonBody(await get('fisa-pacient/1', medic, 200));
+    expect(objectValue(fisa.animal)).toMatchObject({ id: 1, nume: 'Rex Test', specie: 'Câine' });
+    expect(objectValue(fisa.proprietar)).toMatchObject({ id: 1, nrAnimale: 1 });
+    const consultatii = fisa.consultatii as Array<{ dataOra: string }>;
+    const sumar = objectValue(fisa.sumar);
+    expect(sumar.nrConsultatii).toBe(consultatii.length);
+    expect(consultatii.length).toBeGreaterThan(0);
+    expect(sumar.ultimaConsultatie).toBe(consultatii[0].dataOra);
+    expect([...consultatii].sort((a, b) => b.dataOra.localeCompare(a.dataOra))).toEqual(
+      consultatii,
+    );
+    expect(sumar.nrProgramariViitoare).toBe((fisa.programariViitoare as unknown[]).length);
+    const pdf = await http
+      .get('/api/rapoarte/fisa-pacient/1/pdf')
+      .auth(receptie, { type: 'bearer' })
+      .buffer(true)
+      .parse((response, callback) => {
+        const chunks: Buffer[] = [];
+        response.on('data', (chunk: Buffer) => chunks.push(chunk));
+        response.on('end', () => callback(null, Buffer.concat(chunks)));
+      })
+      .expect(200);
+    expect(pdf.headers['content-type']).toBe('application/pdf');
+    expect(pdf.headers['content-disposition']).toBe(
+      `attachment; filename="Fisa-Rex-Test-${todayInClinic()}.pdf"`,
+    );
+    expect((pdf.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
+
+    const rapeluri = jsonBody(await get('rapeluri?zile=365', receptie, 200));
+    expect(objectValue(rapeluri.sumar).total).toBe((rapeluri.items as unknown[]).length);
+
+    const ocupare = await get('ocupare', admin, 200);
+    expect(typeof jsonBody(ocupare).zileLucratoare).toBe('number');
+    expect(rowOf(ocupare, 'medici', 'medicId', 1)).toEqual(
+      expect.objectContaining({ total: expect.any(Number) as unknown }),
+    );
+    for (const row of rowsOf(ocupare, 'peZileSaptamana'))
+      expect(row.ziSaptamana).toBeGreaterThanOrEqual(1);
+    const filtered = await get('ocupare?medicId=1', admin, 200);
+    expect(rowsOf(filtered, 'medici').map((row) => row.medicId)).toEqual([1]);
+
+    const stoc = await get('stoc', medic, 200);
+    const stocSumar = objectValue(jsonBody(stoc).sumar);
+    expect(Number(stocSumar.critic) + Number(stocSumar.atentie) + Number(stocSumar.ok)).toBe(
+      rowsOf(stoc, 'items').length,
+    );
+    const vaccines = await get('stoc?esteVaccin=true', medic, 200);
+    expect(rowsOf(vaccines, 'items').every((row) => row.esteVaccin === true)).toBe(true);
+    expect(jsonBody(vaccines).sumar).toEqual(stocSumar);
+
+    const specii = await get('specii', medic, 200);
+    expect(jsonBody(specii).totalConsultatii).toBe(
+      rowsOf(specii, 'specii').reduce((sum, row) => sum + Number(row.consultatii), 0),
+    );
+    expect(rowsOf(specii, 'specii').map((row) => row.specie)).toEqual(
+      expect.arrayContaining(['Câine', 'Pisică']),
+    );
   });
 
   it('BR-32–33: registrul extern păstrează zilele text și nu modifică stocul', async () => {
