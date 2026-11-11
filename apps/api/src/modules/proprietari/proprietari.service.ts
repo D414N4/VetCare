@@ -8,6 +8,7 @@ import {
   type ProprietarDto,
 } from '@vetcare/shared';
 import { Proprietar } from './proprietar.entity';
+import { toProprietarDto } from './proprietar.mapper';
 import { Animal } from '../animale/animal.entity';
 import { toAnimalDto } from '../animale/animal.mapper';
 import { Programare } from '../programari/programare.entity';
@@ -29,21 +30,6 @@ export class ProprietariService {
     @InjectRepository(Proprietar) private readonly repository: Repository<Proprietar>,
     private readonly dataSource: DataSource,
   ) {}
-
-  private toDto(owner: Proprietar, nrAnimale: number): ProprietarDto {
-    return {
-      id: owner.id,
-      nume: owner.nume,
-      prenume: owner.prenume,
-      telefon: owner.telefon,
-      email: owner.email,
-      adresa: owner.adresa,
-      observatii: owner.observatii,
-      activ: owner.activ,
-      creatLa: owner.creatLa.toISOString(),
-      nrAnimale,
-    };
-  }
 
   private applySearch(builder: SelectQueryBuilder<Proprietar>, search: string): void {
     search
@@ -118,7 +104,7 @@ export class ProprietariService {
       relations: { specie: true, proprietar: true },
       order: { nume: 'ASC', id: 'ASC' },
     });
-    return { ...this.toDto(owner, animals.length), animale: animals.map(toAnimalDto) };
+    return { ...toProprietarDto(owner, animals.length), animale: animals.map(toAnimalDto) };
   }
 
   async options(query: QueryOptiuniProprietariDto) {
@@ -146,7 +132,7 @@ export class ProprietariService {
         activ: true,
       }),
     );
-    return this.toDto(owner, 0);
+    return toProprietarDto(owner, 0);
   }
 
   update(id: number, dto: UpdateProprietarDto): Promise<ProprietarDto> {
@@ -171,7 +157,7 @@ export class ProprietariService {
       }
       const saved = await repository.save(Object.assign(owner, dto));
       const nrAnimale = await manager.getRepository(Animal).countBy({ proprietarId: id });
-      return this.toDto(saved, nrAnimale);
+      return toProprietarDto(saved, nrAnimale);
     });
   }
 
