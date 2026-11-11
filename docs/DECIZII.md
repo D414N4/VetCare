@@ -436,11 +436,13 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
 - Motiv: aceeași precizie ca procentele calculate în SQL (`round(…, 1)`);
   contractul declară `procent: number`.
 
-## 2026-11-11 — F8 — Sumare calculate în serviciu (R2, R4, R5)
+## 2026-11-11 — F8 — Sumare calculate în serviciu (R1, R2, R4, R5)
 
 - Context: RAPOARTE.md cere ca sumarele R2 și R5 să fie calculate în
-  serviciu și dă `zileLucratoare` (R4) doar ca valoare folosită în SQL.
-- Decizie: R2 — `restante` = `zileRamase < 0`, `urmatoarele7Zile` =
+  serviciu, dă `zileLucratoare` (R4) doar ca valoare folosită în SQL și
+  ordonează `urmatorulRapel` (R1) doar după `dataRapel`.
+- Decizie: R1 — la aceeași `dataRapel`, `urmatorulRapel` este vaccinarea
+  cu `id` mai mic. R2 — `restante` = `zileRamase < 0`, `urmatoarele7Zile` =
   `0 ≤ zileRamase ≤ 7` (ca indicatorul `rapeluri_7_zile` din tabloul de
   bord), `faraProgramare` = `!areProgramare`. R4 — `zileLucratoare` = zilele
   luni–vineri din perioadă, calculate în JS cu aceeași regulă ca CTE-ul
@@ -498,3 +500,138 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
   care validează DTO-uri fără să importe întâi `@nestjs/common`.
 - Motiv: trasabilitate față de RAPOARTE.md; testele de validare nu depind
   de ordinea importurilor.
+
+## 2026-11-11 — F8 — Exportul CSV al rapoartelor
+
+- Context: RAPOARTE.md §9 fixează separatorul, BOM-ul și numele
+  `<raport>_<AAAA-LL-ZZ>.csv`, dar nu formatul fiecărei coloane și nici
+  numele celor două fișiere din R5.
+- Decizie: numerele întregi se scriu fără zecimale, celelalte cu două
+  (virgulă zecimală); procentele rămân numere, cu „(%)” în antet, sumele
+  cu „(lei)”, iar „Zile rămase” din R2 este numărul de zile (negativ
+  pentru restanțe). Luna din R3 apare ca „nov. 2026”, iar zilele de
+  acoperire fără consum ca „∞”. În R5, „Export necesar comandă” salvează
+  `necesar_comanda_<azi>.csv` (doar `critic` + `atentie`), iar „Export tot”
+  `stoc_consum_<azi>.csv`. Exportul folosește rândurile afișate, cu
+  filtrele active.
+- Motiv: fișierele se deschid corect în Excel cu setări românești, iar
+  coloanele rămân numerice.
+
+## 2026-11-11 — F8 — Filtrele și încărcarea rapoartelor
+
+- Context: RAPOARTE.md listează filtrele și presetările fiecărui raport,
+  fără comportamentul lor în URL sau la schimbare.
+- Decizie: filtrele stau în URL (`de`, `pana`, `medicId` repetat,
+  `stareStoc`, `esteVaccin`, `zile`, `includeRestante`, `specieId`,
+  `medicamentId`); valorile invalide revin la cele implicite ale API-ului,
+  iar un interval ales pe jumătate rămâne ciornă și nu trimite cereri; dacă
+  selectorul se închide înainte de a doua dată (Mantine golește atunci
+  câmpul), ciorna se anulează și perioada aplicată rămâne. La
+  schimbarea filtrelor rămân afișate datele anterioare până sosesc cele
+  noi. Presetări: în R3 perioadele „curente” se opresc azi (ca valoarea
+  implicită a API-ului); în R4 săptămâna și lunile sunt întregi, pentru că
+  ocuparea include programările viitoare; în R5 ultimele 30/60/90 de zile;
+  în R6 ultimele 12 / 6 luni, anul curent și anul trecut. Orizontul din R2
+  are opțiunile numerice 7/14/30/60/90, cu eticheta „Orizont (zile)”.
+- Motiv: linkurile din tabloul de bord și butonul Înapoi păstrează
+  filtrele, ecranul nu clipește la fiecare schimbare, iar controlul
+  orizontului încape la 375 px.
+
+## 2026-11-11 — F8 — Graficele rapoartelor
+
+- Context: RAPOARTE.md indică tipul fiecărui grafic, nu și grupările,
+  culorile sau tratarea valorilor zero.
+- Decizie: R2 grupează rapelurile pe săptămâni ISO (luni–duminică),
+  tăiate la azi și la capătul orizontului, plus o bară „Restante” când
+  restanțele sunt incluse. R4 colorează gradul de ocupare verde sub 70%,
+  portocaliu între 70% și 90% și roșu peste 90%, afișează toate
+  săptămânile perioadei (și cele cu 0) și numărul de zile lucrătoare;
+  opțiunile de medic vin din raportul nefiltrat. Topul 10 din R5 exclude
+  medicamentele fără consum; graficele R6 includ doar speciile cu valori,
+  iar axa X le afișează pe toate. Axele numerice au format românesc,
+  legenda păstrează ordinea datelor, iar paleta începe cu cele 8 culori din
+  UI.md §2, în ordine, urmate de 3 culori ale temei Mantine pentru
+  graficele cu mai multe serii; toate sunt lizibile și în modul întunecat.
+- Motiv: grafice fără bare goale înșelătoare, lizibile pe ambele teme.
+
+## 2026-11-11 — F8 — Fișa pacientului (R1) în interfață
+
+- Context: R1 înlocuiește secțiunile „în lucru” din `/animale/:id` (F4);
+  RAPOARTE.md descrie conținutul, nu și starea tab-urilor sau acțiunile
+  pentru pacienții inactivi.
+- Decizie: tab-ul activ stă în URL (`?tab=istoric|vaccinari|greutate|
+  programari`), iar etichetele arată numărul de elemente („Istoric medical
+  (7)”). Acțiunile Editează / Dezactivează / Șterge din F4 rămân pentru
+  admin și recepție. Pentru animal sau proprietar inactiv (BR-06),
+  „Programare nouă”, „Consultație de urgență” și „Adaugă vaccinare
+  externă” sunt dezactivate, cu explicația „Animalul sau proprietarul este
+  inactiv.”. Consultația fără diagnostic are titlul „Fără diagnostic”;
+  anamneza rămâne în detaliul consultației. Rapelul efectuat are badge
+  plin, „fără rapel” badge deschis. Salvarea unei vaccinări externe
+  afișează o notificare de succes. Numele PDF-ului se ia din
+  `Content-Disposition` (`filename*`), cu rezerva `Fisa-<nume>-<azi>.pdf`,
+  pentru că CORS nu expune antetul. `rapelStatus` s-a mutat în
+  `vaccinari/common.ts`, folosit de M8 și de R1.
+- Motiv: linkuri directe către un tab, fără acțiuni care ar eșua cu 400 și
+  același calcul al rapelului în registrul de vaccinări și în fișă.
+
+## 2026-11-11 — F8 — Ajustări de afișare comune
+
+- Context: verificarea în browser a rapoartelor (1280 px, 375 px, temă
+  întunecată) a scos la iveală detalii de afișare nespecificate.
+- Decizie: numeralele respectă acordul („1 zi”, „19 zile”, „20 de zile”,
+  `formatCount` în interfață, `pdfCount` în PDF), inclusiv vârsta
+  animalului și durata prescripțiilor din fișă și din PDF-ul ei. Lunile și
+  zilele săptămânii se scriu cu minusculă, deși
+  locale-ul `ro` din dayjs le scrie cu majusculă: etichetele R3 și ale
+  graficului din tabloul de bord sunt „nov. 2026” (RAPOARTE.md, R3), iar
+  data din tabloul de bord „Miercuri, 11 noiembrie 2026”. Sumele din KPI-uri
+  folosesc `formatMoney` (inclusiv KPI-ul de încasări din tabloul de bord,
+  care era aliniat greșit), iar `Money` moștenește mărimea textului din
+  tabel. Badge-urile nu se rup pe două rânduri, titlul KpiCard nu se
+  înfășoară sub iconiță, statisticile medicilor din R4 sunt pe rânduri. În
+  tabelele late (R2, R5) coloana „Acțiuni” rămâne fixată la dreapta la
+  derularea orizontală, cu nuanța rândului critic. Tooltip-urile
+  graficelor folosesc separatorul „: ”, iar axa graficului de greutate are
+  loc pentru „8,25 kg”. Pagina R6 se numește `StatisticiSpeciiPage`.
+- Motiv: texte corecte în limba română și tabele utilizabile la 1280 px,
+  fără ca acțiunile să ajungă în afara ecranului.
+
+## 2026-11-11 — F8 — Identificatorii din rută în afara cheilor `integer`
+
+- Context: API.md §1 cere ca `:id` să fie validat cu `ParseIntPipe`, altfel
+  400 „Identificator invalid.”. `ParseIntPipe` acceptă orice întreg, așa că
+  `GET /api/rapoarte/fisa-pacient/99999999999` (și orice altă rută `/:id`)
+  ajungea în PostgreSQL ca depășire de `integer` și întorcea 500 (găsit la
+  revizia F8).
+- Decizie: `idPipe` rămâne un `ParseIntPipe`, dar acceptă doar valori între
+  1 și 2147483647, ca filtrele de identificatori din DTO-uri; în afara
+  intervalului răspunde 400 „Identificator invalid.”. `0` și valorile
+  negative, care înainte dădeau 404, primesc și ele 400.
+- Motiv: niciun identificator generat de baza de date nu iese din acest
+  interval, iar clientul primește mesajul din specificație, nu o eroare
+  internă.
+
+## 2026-11-11 — F8 — Zilele calendaristice independente de fusul browserului
+
+- Context: BRIEF.md §5.2 cere ca regulile pe zile („azi”, filtre pe zile)
+  să folosească `Europe/Bucharest` indiferent de fusul serverului, iar
+  README.md presupune browserul clinicii în același fus. Revizia testelor
+  F8 a arătat că, pe obiectele dayjs `tz`, `add`, `subtract`, `startOf` și
+  `endOf` mută ziua când browserul are altă oră de vară decât București:
+  în America, „Luna trecută” din R3/R4 se termina pe 1 noiembrie, iar
+  rapelul implicit „+1 an” al unei vaccinări din octombrie cădea pe 1
+  octombrie.
+- Decizie: aritmetica pe zile, luni și ani se face pe ziua clinicii ca
+  dată UTC (`calendarDay` din `utils/dates.ts`), ca `dayjs.utc` din API:
+  perioadele rapide (R3–R6 și cele comune), vârsta, rapelul propus, data
+  minimă a rapelului, perioadele implicite de 30 de zile și intervalul
+  calendarului. `clinicNow()` și `clinicDate()` rămân pentru ora clinicii
+  și pentru afișare. Testele schimbă fusul procesului (`vi.stubEnv('TZ')`)
+  și compară rezultatele cu cele din București. Limită rămasă, în afara
+  mediului documentat: în câteva fusuri din emisfera sudică (de exemplu
+  `Australia/Sydney`, `Pacific/Auckland`, `America/Santiago`),
+  `clinicDate('AAAA-LL-ZZ')` afișează ziua precedentă pentru duminica din
+  an în care se schimbă ora locală.
+- Motiv: perioadele și datele propuse nu depind de fusul browserului sau
+  al mașinii care rulează testele, fără o dependență nouă.

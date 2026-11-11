@@ -455,13 +455,102 @@ Status: **în lucru**
 - [x] Perioade: valori implicite per raport, 400 „Data de sfârșit trebuie să fie după data de început.” / „Perioada maximă este de un an.”.
 - [x] API R1–R6 cu rolurile din BRIEF §6 și PDF-ul fișei pacientului (RAPOARTE §8.1).
 - [x] Teste unitare (perioade, sumare, mapare, PDF) și e2e (roluri, încasarea apare în R3, Σ luni = total).
-- [ ] R1 în `/animale/:id`: antet, KPI-uri, tab-urile istoric / vaccinări / greutate / programări, export PDF.
-- [ ] R2–R6: filtre în URL, KPI-uri, grafice Recharts, tabele, export CSV, stări de încărcare / gol / eroare.
-- [ ] Reset, SQL seed §9, lint/typecheck/test/build/e2e.
-- [ ] Cereri reale: fiecare raport comparat cu interogările din RAPOARTE.md pe seed; 400/401/403/404.
-- [ ] Browser: R1–R6 pe roluri, 375 px, temă întunecată, zero erori de consolă; CSV și PDF descărcate.
+- [x] R1 în `/animale/:id`: antet, KPI-uri, tab-urile istoric / vaccinări / greutate / programări, export PDF.
+- [x] R2–R6: filtre în URL, KPI-uri, grafice Recharts, tabele, export CSV, stări de încărcare / gol / eroare.
+- [x] Reset, SQL seed §9, lint/typecheck/test/build/e2e.
+- [x] Cereri reale: fiecare raport comparat cu interogările din RAPOARTE.md pe seed; 400/401/403/404.
+- [x] Browser: R1–R6 pe roluri, 375 px, temă întunecată, zero erori de consolă; CSV și PDF descărcate.
 - [ ] Revizie independentă, remedieri, commit final, tag `faza-F8`.
 
 ### Gata când
 
-- [ ] Fiecare raport afișează date corecte pe seed (verificate cu interogările din `docs/RAPOARTE.md`), cu filtre, grafice și export.
+- [x] Fiecare raport afișează date corecte pe seed (verificate cu interogările din `docs/RAPOARTE.md`), cu filtre, grafice și export.
+
+Verificare finală F8:
+
+- `pnpm db:reset` pe bază goală: OK; SEED §9 în intervale (300 proprietari,
+  435 animale, 2834 programări, 2293 consultații, 3367 servicii prestate,
+  1525 prescripții, 669 vaccinări, 2260 facturi: 55 emise / 2199 plătite /
+  6 anulate; stoc 3 critic / 3 atenție / 17 ok; verificarea de coerență 0).
+- `pnpm lint && pnpm typecheck && pnpm test && pnpm build`: exit 0
+  (API 624 teste, web 295, shared 2); `pnpm --filter api test:e2e`: 17/17.
+  Testele web trec și cu `TZ` = Europe/Bucharest, America/New_York,
+  America/Los_Angeles, Australia/Sydney, Asia/Tokyo, UTC și
+  Pacific/Kiritimati (295/295 în fiecare).
+- `.tmp/F8-sql-compare.mjs` — interogările din RAPOARTE.md, extrase textual
+  din document și rulate în psql cu aceiași parametri, comparate câmp cu
+  câmp cu răspunsurile API: 226 de comparații, 0 diferențe. Acoperă R1 pe
+  32 de animale (consultații, vaccinări cu starea rapelului, greutate,
+  programări viitoare, sumar), R2 în 5 variante de filtre (implicit 119
+  rapeluri, 7 zile fără restanțe 25, 365 de zile 540, specie, vaccin), R3
+  pe 4 perioade cu perioada anterioară și variația (implicit 459.377,10 lei
+  din 1.900 de facturi; Σ luni = total), R4 în 4 variante (luna curentă,
+  trei luni, filtrul de medici, o perioadă viitoare; zilele lucrătoare), R5
+  în 5 variante (perioade, stare, tip; sumarul din toate rândurile: 3 critic
+  / 3 atenție / 17 ok) și R6 pe 2 perioade (2.293 de consultații pe 7
+  specii, top 5 servicii per specie).
+- `.tmp/F8-curl.sh` și `.tmp/F8-final-curl.sh` — cereri reale: cele șase
+  rapoarte și PDF-ul fișei → 200 pentru admin; recepția → 403 „Nu aveți
+  acces la această resursă.” la încasări, ocupare și specii, 200 la
+  rapeluri, stoc și fișă; medicul → 403 la încasări și ocupare; 400 „Data
+  de sfârșit trebuie să fie după data de început.”; 400 „Perioada maximă
+  este de un an.” peste 366 de zile (366 de zile → 200); 400 „Datele
+  trimise nu sunt valide.” cu `errors` pe câmp (`zile` 0 / 366 / abc,
+  `includeRestante`, `specieId`, `stareStoc`, `esteVaccin`, `medicId`, dată
+  inexistentă); 404 „Animalul nu a fost găsit.”; 400 „Identificator
+  invalid.” pentru abc, 0, -5, 2147483648 și 99999999999 (2147483647 →
+  404); 401 fără token; PDF `application/pdf`,
+  `attachment; filename="Fisa-Rudy-2026-11-11.pdf"`.
+- Scenariul §9.3 pașii 1–7 (`.tmp/F7-scenario.mjs`), rerulat pe baza
+  resetată, dă aceleași rezultate ca la F7: programarea #2835, consultația
+  #2294, factura VC-2026-002261 de 230,90 lei încasată cu card, stocul
+  Purevax 24 → 23 și Meloxicam 350 → 349,5, apoi 409 „Stoc insuficient
+  pentru Meloxicam 1,5 mg/ml: disponibil 349,5 ml.”. Rapoartele reflectă
+  scenariul (`.tmp/F8-snapshot.mjs`): R1 pentru #436 Tigrișor (4,2 kg,
+  Purevax cu rapel 2027-11-11 „valabil”, Meloxicam 0,5 ml eliberat), R2 pe
+  365 de zile 540 → 541, R3 459.377,10 → 459.608,00 lei și 1.900 → 1.901
+  facturi (consultații +150, vaccinări +80, medicamente +0,90), R4 Popescu
+  Ana +1 programare efectuată și +30 de minute, R5 Meloxicam 349,5 ml
+  (consum +0,5) și Purevax 23 de doze (consum +1), R6 2.293 → 2.294
+  consultații (Pisică +1). Apoi baza a fost resetată din nou.
+- Browser: admin vede R1–R6 cu toate acțiunile; recepția vede în meniu doar
+  R2 și R5 (R3, R4, R6 → „Acces interzis”), cu „Programează” în R2 și
+  „Intrare în stoc” în R5; medicul vede R2, R5 și R6, fără acțiunile
+  recepției, iar în R1 are consultația de urgență și PDF-ul. Filtrele și
+  presetările stau în URL; 375 px fără overflow; temă întunecată; zero
+  erori de consolă. Exporturi descărcate: 8 CSV
+  (rânduri cu antet: `rapeluri` 120, `incasari_luni` 7, `incasari_medici`
+  6, `incasari_categorii` 10, `ocupare_medici` 5, `necesar_comanda` 7,
+  `stoc_consum` 24, `statistici_specii` 8; BOM, `;`) și PDF-ul fișei. După
+  remedierea fusului orar s-au reverificat „Luna trecută” din R3
+  (`de=2026-10-01&pana=2026-10-31`), perioadele implicite (30 de zile în
+  `/consultatii`, `/vaccinari`, `/facturi` și R5, luna curentă în R4, 12
+  luni în R6), calendarul programărilor și vârsta din R1, fără erori.
+
+Revizie independentă (subagenți pentru API și web) și verificări
+suplimentare:
+
+- API: identificatorii `/:id` în afara `integer` dădeau 500 → acum 400
+  „Identificator invalid.” (`2dd7f18`); acordul numeralelor în PDF-ul
+  fișei, de exemplu „20 de zile” (`8ddd07a`).
+- Web: un interval abandonat la jumătate reseta perioada aplicată; durata
+  prescripțiilor nu avea acordul numeralului — remediate în `b22ab4d`.
+  Anteturile CSV cu unități, paleta graficelor și presetările R3–R6 sunt
+  documentate în DECIZII.md.
+- Fus orar: testele web pentru R1–R6, rulate cu `TZ=America/New_York`,
+  au picat la perioadele rapide din R3 și R4 („Luna trecută” se termina
+  pe 1 noiembrie), din cauza aritmeticii dayjs pe obiecte `tz`. Remediat
+  în `926706d` (`calendarDay`, folosit și pentru vârstă, rapelul implicit,
+  perioadele implicite și calendar), cu teste care schimbă fusul
+  procesului.
+- Comparația cu SQL-ul din RAPOARTE.md: departajarea `urmatorulRapel` la
+  aceeași dată nu era documentată — acum e în DECIZII.md (id mai mic) și
+  are test unitar (`01bbfbd`).
+
+Probleme rămase:
+
+- La 1280 px tabelele R2 și R5 se derulează orizontal; coloana „Acțiuni”
+  rămâne fixată la dreapta.
+- În afara mediului documentat (browserul clinicii în `Europe/Bucharest`):
+  în câteva fusuri din emisfera sudică, o dată fără oră se afișează cu o zi
+  mai devreme în duminica în care se schimbă ora locală (DECIZII.md).
