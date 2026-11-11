@@ -48,6 +48,8 @@ import { consultatieQuery, useConsultatieMutation } from './api';
 import { ClinicalExam, type ClinicalExamHandle } from './ClinicalExam';
 import { ClinicalLines } from './ClinicalLines';
 import { activeVaccinations, canReopen, canSeeAppointment, readonlyReason } from './common';
+import { canIssue } from '../facturi/common';
+import { useIssueInvoice } from '../facturi/FacturaActions';
 
 function ConsultationHeader({
   dto,
@@ -201,6 +203,7 @@ export function Component() {
   const query = useQuery({ ...consultatieQuery(id ?? 0), enabled: id !== null });
   const mutation = useConsultatieMutation(id ?? undefined);
   const exam = useRef<ClinicalExamHandle>(null);
+  const invoice = useIssueInvoice();
   const dto = query.data;
   const appointmentQuery = useQuery({
     queryKey: ['programari', 'detail', dto?.programareId ?? 0],
@@ -324,6 +327,24 @@ export function Component() {
                   {canReopen(dto, utilizator?.rol, utilizator?.medicId) && (
                     <Button variant="light" loading={mutation.isPending} onClick={reopen}>
                       Redeschide consultația
+                    </Button>
+                  )}
+                  {dto.inchisa && !dto.facturaActiva && canIssue(utilizator?.rol) && (
+                    <Button
+                      color="teal"
+                      loading={invoice.pending}
+                      onClick={() => void invoice.issue(dto.id)}
+                    >
+                      Emite factura
+                    </Button>
+                  )}
+                  {dto.facturaActiva && (
+                    <Button
+                      variant="light"
+                      component={Link}
+                      to={`/facturi/${dto.facturaActiva.id}`}
+                    >
+                      Vezi factura
                     </Button>
                   )}
                 </Stack>

@@ -12,6 +12,7 @@ import { Component as ProprietarDetailPage } from './ProprietarDetailPage';
 import { Component as AnimalePage } from '../animale/AnimalePage';
 import { Component as AnimalDetailPage } from '../animale/AnimalDetailPage';
 import { animalKeys, readAnimaleParams, useDeleteAnimal, useSaveAnimal } from '../animale/api';
+import { facturaKeys } from '../facturi/api';
 import {
   invalidatePatients,
   ownerKeys,
@@ -84,6 +85,21 @@ function renderPage(
   });
   client.setQueryData(ownerKeys.detail(7), currentOwner);
   client.setQueryData(animalKeys.detail(3), animal);
+  client.setQueryData(facturaKeys.list({ proprietarId: 7, pageSize: 5 }), {
+    items: [
+      {
+        id: 11,
+        numar: 'VC-2026-000011',
+        dataEmiterii: '2026-03-02T10:00:00Z',
+        total: 1234.5,
+        status: 'platita',
+      },
+    ],
+    total: 1,
+    page: 1,
+    pageSize: 5,
+    sumar: { totalEmise: 0, totalPlatite: 1234.5 },
+  });
   const router = createMemoryRouter([{ path, element: <Page /> }], {
     initialEntries: [path.replace(':id', path.startsWith('/proprietari') ? '7' : '3')],
   });
@@ -156,8 +172,10 @@ describe('Pagini F4 și roluri', () => {
       expect(html).toContain(text);
     }
     expect(html).toContain('Facturi recente');
-    expect(html).toContain('disponibile în F7');
-    expect(html).not.toContain('Nu există facturi');
+    expect(html).toContain('VC-2026-000011');
+    expect(html).toContain('href="/facturi/11"');
+    expect(html).toContain('1.234,50 lei');
+    expect(html).toContain('Plătită');
   });
   it('afișează antetul real, fără valori medicale zero/fictive și fără cereri pentru faze viitoare', () => {
     const get = vi.spyOn(api, 'get');

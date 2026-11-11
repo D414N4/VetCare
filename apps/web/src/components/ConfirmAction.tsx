@@ -10,11 +10,15 @@ export interface ConfirmActionOptions {
   destructive?: boolean;
   onConfirm: (reason?: string) => void | Promise<void>;
   withReason?: boolean;
+  validateReason?: (reason: string) => string | undefined;
 }
 function Confirmation({ options, close }: { options: ConfirmActionOptions; close: () => void }) {
   const [reason, setReason] = useState('');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const reasonError = !reason.trim()
+    ? 'Motivul este obligatoriu.'
+    : options.validateReason?.(reason.trim());
   return (
     <Stack>
       <Text component="div">{options.message}</Text>
@@ -24,7 +28,7 @@ function Confirmation({ options, close }: { options: ConfirmActionOptions; close
           label="Motiv"
           value={reason}
           onChange={(event) => setReason(event.currentTarget.value)}
-          error={submitted && !reason.trim() ? 'Motivul este obligatoriu.' : undefined}
+          error={submitted ? reasonError : undefined}
         />
       )}
       <Group justify="end">
@@ -36,7 +40,7 @@ function Confirmation({ options, close }: { options: ConfirmActionOptions; close
           loading={loading}
           onClick={async () => {
             setSubmitted(true);
-            if (options.withReason && !reason.trim()) return;
+            if (options.withReason && reasonError) return;
             setLoading(true);
             try {
               await options.onConfirm(reason.trim() || undefined);

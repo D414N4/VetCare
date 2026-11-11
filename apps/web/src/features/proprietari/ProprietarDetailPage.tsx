@@ -11,6 +11,7 @@ import { useProprietar } from './api';
 import { canManagePatients, ownerName, positiveId } from './common';
 import { ProprietarForm } from './ProprietarForm';
 import { ProprietarActions } from './ProprietarActions';
+import { RecentInvoices } from '../facturi/RecentInvoices';
 
 export function Component() {
   const id = positiveId(useParams().id);
@@ -101,9 +102,7 @@ export function Component() {
           <Title order={3} mb="xs">
             Facturi recente
           </Title>
-          <Text c="dimmed">
-            Facturile recente vor fi disponibile în F7. Istoricul facturilor nu este încă încărcat.
-          </Text>
+          <RecentInvoices proprietarId={owner.id} />
         </Card>
       </Stack>
       {manage && editingOwner && (

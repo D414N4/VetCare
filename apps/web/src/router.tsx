@@ -21,6 +21,7 @@ const catalogPages: Record<string, typeof inProgress> = {
   '/medici': () => import('./features/medici/MediciPage'),
   '/servicii': () => import('./features/servicii/ServiciiPage'),
   '/medicamente': () => import('./features/medicamente/MedicamentePage'),
+  '/facturi': () => import('./features/facturi/FacturiPage'),
   '/administrare/specii': () => import('./features/administrare/SpeciiPage'),
 };
 
@@ -60,7 +61,7 @@ export const router = createBrowserRouter([
             path: '/consultatii/:id',
             lazy: () => import('./features/consultatii/ConsultatiePage'),
           },
-          { path: '/facturi/:id', lazy: inProgress },
+          { path: '/facturi/:id', lazy: () => import('./features/facturi/FacturaPage') },
           { path: '/profil', lazy: () => import('./features/auth/ProfilPage') },
           { path: '/403', lazy: () => import('./features/system/ForbiddenPage') },
           { path: '*', lazy: () => import('./features/system/NotFoundPage') },
