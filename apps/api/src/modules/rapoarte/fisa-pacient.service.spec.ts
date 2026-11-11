@@ -219,6 +219,12 @@ describe('R1: următorul rapel', () => {
     ).toEqual({ vaccin: 'V2', dataRapel: '2026-10-01' });
   });
 
+  it('la aceeași dată a rapelului alege vaccinarea cu id mai mic', () => {
+    expect(
+      nextBooster([vaccinare(9, '2027-08-05', 'valabil'), vaccinare(4, '2027-08-05', 'valabil')]),
+    ).toEqual({ vaccin: 'V4', dataRapel: '2027-08-05' });
+  });
+
   it('ignoră vaccinările efectuate și cele fără rapel', () => {
     expect(
       nextBooster([vaccinare(1, '2026-01-01', 'efectuat'), vaccinare(2, null, 'fara')]),
