@@ -373,4 +373,53 @@ Probleme rămase: niciuna în F6.
 
 ## F7 — Facturi / Nota 1
 
-Status: **neînceput**
+Status: **în lucru**
+
+- [x] Contracte shared `FacturaListItemDto`, `FacturaDto`, `LinieFacturaDto`, `FacturiPageDto`.
+- [x] API facturi: listă cu filtre și sumar, „De emis”, detaliu, emitere, încasare, anulare (BR-40–44).
+- [x] PDF-ul facturii cu pdfmake, mențiunea „document intern, fără valoare fiscală” (BR-45, RAPOARTE §8.2).
+- [x] Teste unitare BR-40–45 și scenariu e2e HTTP emitere → încasare → PDF → anulare → refacturare.
+- [x] M9: lista cu KPI-uri, filtre URL și tab-ul „De emis”, detaliul, încasarea, anularea cu motiv, PDF.
+- [x] Emiterea și vizualizarea facturii din consultație (M7); „Facturi recente” la proprietar.
+- [x] Tabloul de bord (RAPOARTE §7, API + ecran pe roluri), necesar pentru pasul 1 din §9.3.
+- [x] Reset, SQL seed §9, lint/typecheck/test/build/e2e.
+- [x] Cereri reale pentru facturi (400/401/403/404/409, cursa de emitere dublă) și scenariul §9.3 pașii 1–7.
+- [x] Browser: M1–M10 și tabloul de bord pe roluri, 375 px, temă întunecată, zero erori de consolă.
+- [ ] Revizie independentă, remedieri, commit final, tag-urile `faza-F7` și `nota-1`.
+
+### Gata când
+
+- [x] Toate machetele M1–M10 funcționează cap-coadă.
+- [x] Scenariul 9.3 (pașii 1–7) merge fără erori.
+
+Verificare finală F7:
+
+- `pnpm db:reset` pe bază goală: OK; SEED §9 în intervale (300 proprietari,
+  435 animale, 2834 programări, 2293 consultații, 3367 servicii prestate,
+  1525 prescripții, 669 vaccinări, 2260 facturi: 55 emise / 2199 plătite /
+  6 anulate; stoc 3 critic / 3 atenție / 17 ok; verificarea de coerență 0).
+- `pnpm lint && pnpm typecheck && pnpm test && pnpm build`: exit 0
+  (API 571 teste, web 223, shared 2); `pnpm --filter api test:e2e`: 16/16.
+- `.tmp/F7-api-check.mjs` — 49 cereri reale: listă pe cele trei roluri cu
+  `sumar`, filtre `status` repetat / `metodaPlata` / sortare / căutare după
+  număr; 400 „Datele trimise nu sunt valide.” pe query și corp invalide,
+  400 „Identificator invalid.”, 401, 403 „Nu aveți acces la această resursă.”
+  (medic la emitere/încasare/„De emis”, recepție la anulare), 404 „Factura nu
+  a fost găsită.” / „Consultația nu a fost găsită.”, 409 BR-40 pe consultație
+  deschisă și facturată; două emiteri concurente → 201/409; total = Σ linii
+  (BR-41), număr `VC-AAAA-NNNNNN` (BR-42); redeschiderea refuzată cu factură
+  activă; `emisa → platita` cu card, apoi 409 „Tranziție de status nepermisă.”;
+  PDF `application/pdf`, `attachment; filename="Factura-VC-2026-002264.pdf"`;
+  anulare cu motiv „abc” → 400, valid → 200, apoi 409; refacturare cu număr
+  nou (BR-44); anulare directă `emisa → anulata`.
+- `.tmp/F7-scenario.mjs` — scenariul §9.3 pașii 1–7 (rezultatele sunt în
+  raportul final al fazei).
+- Browser: recepție (listă, „De emis”, emitere, încasare card, PDF), admin
+  (anulare cu validarea motivului, consultația revine la „Redeschide”),
+  medic (doar citire și PDF); tabloul de bord pe cele trei roluri (KPI-uri,
+  programările de azi cu drawer-ul programării, consultații deschise, grafic
+  6 luni pentru admin); toate cele 18 rute M1–M10 fără erori de consolă și
+  fără răspunsuri 5xx; 375 px fără overflow.
+
+Probleme rămase: rapoartele R1–R6 (linkurile KPI din tabloul de bord) sunt
+pagini „În lucru” până la F8.

@@ -289,3 +289,77 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
   programare reală pentru azi când nu găsesc una; numărul consultațiilor
   se verifică pe intervalul din SEED §9, nu pe o valoare exactă.
 - Motiv: verificări reproductibile indiferent de ora rulării.
+
+## 2026-11-11 — F7 — Tabloul de bord adus din F9
+
+- Context: „Gata când” F7 cere scenariul §9.3 pașii 1–7, iar pasul 1 este
+  „tabloul de bord arată programările de azi și rapelurile”; tabloul de bord
+  (RAPOARTE §7) aparține fazei F9.
+- Decizie: în F7 se implementează exact contractul RAPOARTE §7
+  (`GET /api/rapoarte/tablou-de-bord`, `TabloDeBordDto`) și ecranul `/` pe
+  roluri. Linkurile KPI către R2 și R5 (`/rapoarte/rapeluri?zile=7`,
+  `/rapoarte/stoc?stareStoc=critic`) duc la pagini „În lucru” până la F8.
+  „Facturi neplătite” deschide M9 cu `status=emisa` fără perioadă, ca lista
+  să corespundă numărului din KPI. F9 rămâne pentru finisare.
+- Motiv: criteriul de acceptanță F7 nu se poate verifica altfel; nu se
+  modifică baza de date sau regulile de business.
+
+## 2026-11-11 — F7 — Detalii ale tabloului de bord
+
+- Context: RAPOARTE §7 nu precizează pragurile salutului, ordinea
+  consultațiilor deschise și indicatorii de facturare pentru medic.
+- Decizie: „Bună dimineața” înainte de 12:00, „Bună ziua” până la 18:00,
+  apoi „Bună seara” (ora clinicii). Consultațiile deschise se sortează după
+  dată crescător (cele mai vechi întâi), maximum 10, cu link „Vezi toate”
+  când sunt mai multe. Indicatorii de facturare se calculează pentru toate
+  rolurile (tipul este `number`), dar ecranul medicului nu îi afișează.
+  Variația încasărilor lipsește când luna trecută are 0 lei. Clic pe o
+  programare deschide drawer-ul din M5 (acțiunile pe rol, inclusiv
+  „Începe consultația”); acțiunile rapide deschid formularele existente.
+- Motiv: variantele cele mai simple compatibile cu RAPOARTE §7 și UI.md.
+
+## 2026-11-11 — F7 — Emiterea și numerotarea facturii
+
+- Context: BR-40–42 nu precizează momentul alocării numărului, ora emiterii
+  și depășirea capacității coloanei `facturi.total numeric(10,2)`.
+- Decizie: consultația se blochează, se validează BR-40, se calculează
+  totalul și abia apoi se apelează `nextval('facturi_numar_seq')`, ca cererile
+  refuzate să nu consume numere. `dataEmiterii` este `now()` al tranzacției,
+  iar anul din număr este anul ei în fusul RO. Un total peste
+  99.999.999,99 lei este refuzat cu 409 „Totalul facturii depășește valoarea
+  maximă acceptată.” (constanta `TOTAL_PREA_MARE`). Liniile facturii se citesc
+  live din consultație (consultația facturată nu se poate modifica — BR-26).
+- Motiv: numerotare continuă fără goluri evitabile; eroare explicită în loc
+  de 500 la overflow.
+
+## 2026-11-11 — F7 — Lista facturilor și accesul
+
+- Context: API.md cere `sumar` pe filtrele curente și rolul medic la
+  citire, fără a preciza perioada implicită în UI.
+- Decizie: răspunsul listei are tipul shared `FacturiPageDto`
+  (`Paginated<FacturaListItemDto>` + `sumar`). Toți medicii citesc toate
+  facturile (ca la consultații). M9 pornește implicit cu ultimele 30 de zile,
+  ca lista de consultații; un `Chip.Group` de status golit revine la toate
+  statusurile; filtrul de status se trimite repetat (`status=a&status=b`).
+- Motiv: aceeași convenție ca la celelalte liste; fără filtre goale invalide.
+
+## 2026-11-11 — F7 — Interacțiuni M9 și PDF
+
+- Context: UI.md nu fixează metoda implicită la încasare, validarea
+  motivului pe client și textul statusului din PDF.
+- Decizie: modalul „Încasează” pornește cu „Numerar”. Motivul anulării se
+  validează și în client (5–255 caractere după trim) cu mesajul exact din
+  API, afișat pe câmp. PDF-ul afișează statusul curent („EMISĂ”, „PLĂTITĂ — metodă —
+  dată”, „ANULATĂ”). Pentru tipuri s-a adăugat `@types/pdfmake` (dev), pachetul
+  `pdfmake` fiind cel prevăzut de brief.
+- Motiv: cea mai simplă variantă compatibilă cu brief-ul; mesaje identice
+  client/server.
+
+## 2026-11-11 — F7 — Pasul 7 din §9.3 în probele reale
+
+- Context: după închidere (pasul 4) consultația nu mai acceptă linii
+  (BR-23), deci prescripția peste stoc din pasul 7 nu se poate încerca pe ea.
+- Decizie: scriptul `.tmp/F7-scenario.mjs` încearcă prescripția peste stoc
+  în consultația din pasul 4, înainte de închidere, și verifică că stocul nu
+  se modifică; rezultatul se raportează la pasul 7.
+- Motiv: nu creează consultații de urgență rămase deschise în datele demo.
