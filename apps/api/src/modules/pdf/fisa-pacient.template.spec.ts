@@ -4,7 +4,7 @@ import {
   fisaPacientContent,
   TITLU_FISA,
 } from './templates/fisa-pacient';
-import { pdfAge, pdfDay } from './pdf-format';
+import { pdfAge, pdfCount, pdfDay } from './pdf-format';
 import type { FisaPacientDto } from '@vetcare/shared';
 
 function fisa(changes: Partial<FisaPacientDto> = {}): FisaPacientDto {
@@ -68,6 +68,17 @@ describe('PDF: formatare și fișa pacientului (docs/RAPOARTE.md §8.1)', () => 
     expect(pdfAge('2026-10-30', '2026-11-11')).toBe('12 zile');
     expect(pdfAge('2026-11-10', '2026-11-11')).toBe('1 zi');
     expect(pdfAge('2026-11-11', '2026-11-11')).toBe('0 zile');
+    expect(pdfAge('2026-10-21', '2026-11-11')).toBe('21 de zile');
+    expect(pdfAge('2006-11-11', '2026-11-11')).toBe('20 de ani');
+  });
+
+  it('numeralele respectă acordul, ca `formatCount` din interfață', () => {
+    expect(pdfCount(1, 'zi', 'zile')).toBe('1 zi');
+    expect(pdfCount(19, 'zi', 'zile')).toBe('19 zile');
+    expect(pdfCount(20, 'zi', 'zile')).toBe('20 de zile');
+    expect(pdfCount(101, 'zi', 'zile')).toBe('101 zile');
+    expect(pdfCount(120, 'zi', 'zile')).toBe('120 de zile');
+    expect(pdfCount(0, 'zi', 'zile')).toBe('0 zile');
   });
 
   it('conține titlul, datele pacientului și ale proprietarului, cu texte pentru liste goale', () => {
@@ -128,6 +139,15 @@ describe('PDF: formatare și fișa pacientului (docs/RAPOARTE.md §8.1)', () => 
                   instructiuni: null,
                   eliberat: true,
                 },
+                {
+                  medicament: 'Amoxicilină',
+                  cantitate: 21,
+                  unitate: 'comprimate',
+                  doza: '1 cp/zi',
+                  durataZile: 21,
+                  instructiuni: null,
+                  eliberat: false,
+                },
               ],
             },
           ],
@@ -144,6 +164,7 @@ describe('PDF: formatare și fișa pacientului (docs/RAPOARTE.md §8.1)', () => 
       '4,2 kg',
       'Otită externă',
       'Meloxicam — 0,5 ml, 0,1 ml/zi, 5 zile, eliberat',
+      'Amoxicilină — 21 comprimate, 1 cp/zi, 21 de zile, rețetă',
       'Control peste 7 zile.',
     ])
       expect(text).toContain(expected);

@@ -18,16 +18,23 @@ export const pdfPerson = (person: { nume: string; prenume: string }) =>
 export const pdfDay = (value: string) => value.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3.$2.$1');
 export const pdfBoolean = (value: boolean) => (value ? 'Da' : 'Nu');
 
+/** Acordul numeralului, ca `formatCount` din web: „1 zi”, „19 zile”, „20 de zile”, „101 zile”. */
+export function pdfCount(value: number, singular: string, plural: string): string {
+  if (Math.abs(value) === 1) return `${pdfQuantity(value)} ${singular}`;
+  const rest = Math.abs(value) % 100;
+  const de = rest >= 20 || (rest === 0 && value !== 0) ? 'de ' : '';
+  return `${pdfQuantity(value)} ${de}${plural}`;
+}
+
 /** Aceeași regulă ca `formatAge` din web: „3 ani și 2 luni”, „5 luni”, „12 zile”. */
 export function pdfAge(birth: string, today: string): string {
   const start = dayjs.utc(birth, 'YYYY-MM-DD', true);
   const end = dayjs.utc(today, 'YYYY-MM-DD', true);
   const years = Math.max(0, end.diff(start, 'year'));
   const months = Math.max(0, end.diff(start.add(years, 'year'), 'month'));
-  const yearText = `${years} ${years === 1 ? 'an' : 'ani'}`;
-  const monthText = `${months} ${months === 1 ? 'lună' : 'luni'}`;
+  const yearText = pdfCount(years, 'an', 'ani');
+  const monthText = pdfCount(months, 'lună', 'luni');
   if (years) return months ? `${yearText} și ${monthText}` : yearText;
   if (months) return monthText;
-  const days = Math.max(0, end.diff(start, 'day'));
-  return `${days} ${days === 1 ? 'zi' : 'zile'}`;
+  return pdfCount(Math.max(0, end.diff(start, 'day')), 'zi', 'zile');
 }

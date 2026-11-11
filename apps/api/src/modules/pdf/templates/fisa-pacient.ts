@@ -3,6 +3,7 @@ import type { Content, TableCell } from 'pdfmake/interfaces';
 import {
   pdfAge,
   pdfBoolean,
+  pdfCount,
   pdfDateTime,
   pdfDay,
   pdfPerson,
@@ -48,8 +49,7 @@ function prescriptie(value: Prescriptie): string {
     `${value.medicament} — ${pdfQuantity(value.cantitate)} ${value.unitate}`,
     value.doza,
   ];
-  if (value.durataZile !== null)
-    parts.push(`${value.durataZile} ${value.durataZile === 1 ? 'zi' : 'zile'}`);
+  if (value.durataZile !== null) parts.push(pdfCount(value.durataZile, 'zi', 'zile'));
   parts.push(value.eliberat ? 'eliberat' : 'rețetă');
   return parts.join(', ');
 }
