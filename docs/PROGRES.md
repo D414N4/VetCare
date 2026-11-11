@@ -373,7 +373,7 @@ Probleme rămase: niciuna în F6.
 
 ## F7 — Facturi / Nota 1
 
-Status: **în lucru**
+Status: **gata** (tag-uri `faza-F7` și `nota-1`)
 
 - [x] Contracte shared `FacturaListItemDto`, `FacturaDto`, `LinieFacturaDto`, `FacturiPageDto`.
 - [x] API facturi: listă cu filtre și sumar, „De emis”, detaliu, emitere, încasare, anulare (BR-40–44).
@@ -385,7 +385,7 @@ Status: **în lucru**
 - [x] Reset, SQL seed §9, lint/typecheck/test/build/e2e.
 - [x] Cereri reale pentru facturi (400/401/403/404/409, cursa de emitere dublă) și scenariul §9.3 pașii 1–7.
 - [x] Browser: M1–M10 și tabloul de bord pe roluri, 375 px, temă întunecată, zero erori de consolă.
-- [ ] Revizie independentă, remedieri, commit final, tag-urile `faza-F7` și `nota-1`.
+- [x] Revizie independentă, remedieri, commit final, tag-urile `faza-F7` și `nota-1`.
 
 ### Gata când
 
@@ -399,7 +399,7 @@ Verificare finală F7:
   1525 prescripții, 669 vaccinări, 2260 facturi: 55 emise / 2199 plătite /
   6 anulate; stoc 3 critic / 3 atenție / 17 ok; verificarea de coerență 0).
 - `pnpm lint && pnpm typecheck && pnpm test && pnpm build`: exit 0
-  (API 571 teste, web 223, shared 2); `pnpm --filter api test:e2e`: 16/16.
+  (API 573 teste, web 224, shared 2); `pnpm --filter api test:e2e`: 16/16.
 - `.tmp/F7-api-check.mjs` — 49 cereri reale: listă pe cele trei roluri cu
   `sumar`, filtre `status` repetat / `metodaPlata` / sortare / căutare după
   număr; 400 „Datele trimise nu sunt valide.” pe query și corp invalide,
@@ -412,14 +412,36 @@ Verificare finală F7:
   PDF `application/pdf`, `attachment; filename="Factura-VC-2026-002264.pdf"`;
   anulare cu motiv „abc” → 400, valid → 200, apoi 409; refacturare cu număr
   nou (BR-44); anulare directă `emisa → anulata`.
-- `.tmp/F7-scenario.mjs` — scenariul §9.3 pașii 1–7 (rezultatele sunt în
-  raportul final al fazei).
+- `.tmp/F7-scenario.mjs` — scenariul §9.3 pașii 1–7, rulat pe baza proaspăt
+  resetată (după rulare baza a fost resetată din nou):
+  1. tabloul de bord al recepției: 17 programări azi (2 rămase), 25 rapeluri
+     în 7 zile, 55 facturi neplătite;
+  2. proprietar #301 Marin Ioana (0722123456), pisica #436 Tigrișor,
+     microcip 642093100000777;
+  3. programare #2835 azi la 10:00 cu dr. Popescu Ana (primul din 23 de
+     intervale libere); suprapunerea → 409 „Medicul are deja o programare în
+     intervalul ales.”;
+  4. consultația #2294 din programare: 4.2 kg, 38.5 °C, diagnostic, servicii
+     Consultație generală + Vaccinare, Purevax RCPCh cu rapel 2027-11-11,
+     Meloxicam 0,5 ml eliberat; închisă; total 230.9 lei;
+  5. factura VC-2026-002261, 230.9 lei = totalul consultației (3 linii),
+     încasată cu card; PDF `Factura-VC-2026-002261.pdf` (29493 B);
+  6. stoc Purevax RCPCh 24 → 23 doze, Meloxicam 350 → 349.5 ml;
+  7. prescripție de 1000 ml → 409 „Stoc insuficient pentru Meloxicam
+     1,5 mg/ml: disponibil 349,5 ml.”, stocul nu se modifică.
 - Browser: recepție (listă, „De emis”, emitere, încasare card, PDF), admin
   (anulare cu validarea motivului, consultația revine la „Redeschide”),
   medic (doar citire și PDF); tabloul de bord pe cele trei roluri (KPI-uri,
   programările de azi cu drawer-ul programării, consultații deschise, grafic
   6 luni pentru admin); toate cele 18 rute M1–M10 fără erori de consolă și
   fără răspunsuri 5xx; 375 px fără overflow.
+
+Revizie independentă (subagent): o problemă medie. După anulare,
+redeschidere, modificarea consultației și refacturare, factura anulată afișa
+liniile actuale ale consultației, care nu mai corespundeau totalului ei
+înghețat. Remediere (988dfb3): factura anulată cu linii nepotrivite se
+întoarce fără linii; M9 și PDF-ul afișează mesajul
+`LINII_FACTURA_INDISPONIBILE`; teste unitare, e2e și Vitest BR-44.
 
 Probleme rămase: rapoartele R1–R6 (linkurile KPI din tabloul de bord) sunt
 pagini „În lucru” până la F8.
