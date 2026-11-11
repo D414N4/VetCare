@@ -9,5 +9,7 @@ export const theme = createTheme({
     Button: { defaultProps: { radius: 'md' } },
     TextInput: { defaultProps: { radius: 'md' } },
     Card: { defaultProps: { withBorder: true, radius: 'md', padding: 'lg' } },
+    // În tabelele late, badge-urile de stare nu se trunchiază („ATEN…”).
+    Badge: { styles: { root: { minWidth: 'max-content' } } },
   },
 });

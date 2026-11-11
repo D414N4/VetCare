@@ -1,5 +1,6 @@
 import { Button, Group, Modal, Stack } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import type { AnimalDto } from '@vetcare/shared';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../../auth/useAuth';
 import { AsyncEntitySelect, MedicSelect, useDirtyGuard } from '../../components';
@@ -10,12 +11,15 @@ import { useConsultatieMutation } from './api';
 export function emergencyBody(animalId: number, medicId: number | null, role: string) {
   return role === 'medic' ? { animalId } : { animalId, medicId };
 }
-export function UrgentaModal({ onClose }: { onClose: () => void }) {
+export function UrgentaModal({ animal, onClose }: { animal?: AnimalDto; onClose: () => void }) {
   const { utilizator } = useAuth();
   const mutation = useConsultatieMutation();
   const navigate = useNavigate();
   const form = useForm({
-    initialValues: { animalId: null as number | null, medicId: utilizator?.medicId ?? null },
+    initialValues: {
+      animalId: animal?.id ?? (null as number | null),
+      medicId: utilizator?.medicId ?? null,
+    },
     validate: {
       animalId: (value) => (value ? null : 'Animalul este obligatoriu.'),
       medicId: (value) =>
@@ -59,6 +63,14 @@ export function UrgentaModal({ onClose }: { onClose: () => void }) {
               value={form.values.animalId}
               onChange={(value) => form.setFieldValue('animalId', value)}
               error={form.errors.animalId}
+              selectedOption={
+                animal
+                  ? {
+                      id: animal.id,
+                      eticheta: `${animal.nume} (${animal.specie}) — ${animal.proprietar.nume} ${animal.proprietar.prenume}`,
+                    }
+                  : undefined
+              }
             />
             {utilizator?.rol === 'admin' && (
               <MedicSelect

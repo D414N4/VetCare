@@ -1,6 +1,7 @@
 import { Button, Group, Modal, Skeleton, Stack, TextInput, Textarea } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 import { useForm } from '@mantine/form';
+import { notifications } from '@mantine/notifications';
 import { useQuery } from '@tanstack/react-query';
 import type { AnimalDto, VaccinareDto } from '@vetcare/shared';
 import { AsyncEntitySelect, ErrorState, MedicamentSelect, useDirtyGuard } from '../../components';
@@ -144,6 +145,7 @@ export function VaccinareExternaFormModal({
                   ...metadataBody(values),
                 },
               });
+              notifications.show({ color: 'teal', message: 'Vaccinarea a fost salvată.' });
               onSaved?.();
               onClose();
             } catch (error) {
@@ -251,6 +253,7 @@ export function VaccinareEditModal({
                   id: vaccination.id,
                   body: metadataBody(values),
                 });
+                notifications.show({ color: 'teal', message: 'Vaccinarea a fost salvată.' });
                 onClose();
               } catch (error) {
                 applyFormErrors(form, error);

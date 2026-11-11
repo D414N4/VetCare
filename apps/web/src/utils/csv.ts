@@ -15,7 +15,7 @@ export function csvCell(value: string | number | boolean | null): string {
           ? 'Da'
           : 'Nu'
         : typeof value === 'number'
-          ? value.toFixed(2).replace('.', ',')
+          ? (Number.isInteger(value) ? String(value) : value.toFixed(2)).replace('.', ',')
           : value;
   if (typeof value === 'string') {
     if (/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}.*)?$/.test(value)) text = formatDate(value);

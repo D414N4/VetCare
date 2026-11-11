@@ -7,6 +7,7 @@ import type {
   MetodaPlata,
 } from '@vetcare/shared';
 import { api } from '../../api/client';
+import { saveBlob } from '../../utils/download';
 import { invalidateClinical } from '../consultatii/api';
 import { invoiceApiParams, pdfFilename, type InvoiceParams } from './common';
 
@@ -89,12 +90,5 @@ export async function downloadFacturaPdf(id: number, numar: string) {
   const response = await api
     .get<Blob>(`/facturi/${id}/pdf`, { responseType: 'blob' })
     .catch(readBlobError);
-  const url = URL.createObjectURL(response.data);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = pdfFilename(numar);
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  saveBlob(response.data, pdfFilename(numar));
 }

@@ -21,10 +21,16 @@ const states: Record<string, Record<string, [string, string]>> = {
     curand: ['orange', 'Curând'],
     valabil: ['teal', 'Valabil'],
     efectuat: ['gray', 'Efectuat'],
-    fara: ['gray', 'Fără'],
+    fara: ['gray', 'Fără rapel'],
   },
   activ: { true: ['teal', 'Activ'], false: ['gray', 'Inactiv'] },
 };
+/** UI §2: „Inactiv” are varianta outline; rapelul efectuat e gri plin, „fără rapel” gri deschis. */
+function badgeVariant(kind: string, value: string) {
+  if (kind === 'activ' && value === 'false') return 'outline';
+  if (kind === 'rapel' && value === 'efectuat') return 'filled';
+  return 'light';
+}
 export function StatusBadge({
   kind,
   value,
@@ -34,10 +40,7 @@ export function StatusBadge({
 }) {
   const [color, label] = states[kind][String(value)] ?? ['gray', String(value)];
   return (
-    <Badge
-      color={color}
-      variant={kind === 'activ' && String(value) === 'false' ? 'outline' : 'light'}
-    >
+    <Badge color={color} variant={badgeVariant(kind, String(value))}>
       {label}
     </Badge>
   );
@@ -46,6 +49,7 @@ export function Money({ value }: { value: number }) {
   return (
     <Text
       component="span"
+      inherit
       ta="right"
       style={{ display: 'inline-block', width: '100%', fontVariantNumeric: 'tabular-nums' }}
     >

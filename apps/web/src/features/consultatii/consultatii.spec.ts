@@ -14,7 +14,7 @@ import { quantityToCommit, validServiceQuantity } from './ClinicalLines';
 import { emergencyBody } from './UrgentaModal';
 import { prescriptionErrors, type PrescriptieValues } from './PrescriptieModal';
 import { validateAdministration, validateRapel } from '../vaccinari/VaccinareForm';
-import { rapelStatus } from '../vaccinari/VaccinariPage';
+import { rapelStatus } from '../vaccinari/common';
 
 const values: ClinicalValues = {
   greutateKg: '',

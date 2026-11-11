@@ -21,6 +21,9 @@ describe('Export CSV pentru Excel în română', () => {
   it('formatează numere, date, boolean și null', () => {
     expect(csvCell(1234.5)).toBe('1234,50');
     expect(csvCell(-12.5)).toBe('-12,50');
+    expect(csvCell(0.333)).toBe('0,33');
+    expect(csvCell(42)).toBe('42');
+    expect(csvCell(12345)).toBe('12345');
     expect(csvCell(true)).toBe('Da');
     expect(csvCell(false)).toBe('Nu');
     expect(csvCell(null)).toBe('');

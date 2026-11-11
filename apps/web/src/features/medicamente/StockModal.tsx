@@ -40,12 +40,16 @@ export const validateStockReason = (value: string) =>
   validateLength(value, 5, 255, 'Motivul trebuie să aibă între 5 și 255 de caractere.');
 export const stockAfterEntry = (current: number, entry: number | string) =>
   (Math.round(current * 100) + Math.round(toDecimal(entry) * 100)) / 100;
+export type StockModalMedicament = Pick<
+  MedicamentDto,
+  'id' | 'denumire' | 'stocCurent' | 'unitateMasura'
+>;
 export function StockModal({
   medicament,
   mode,
   onClose,
 }: {
-  medicament: MedicamentDto;
+  medicament: StockModalMedicament;
   mode: 'intrare' | 'ajustare';
   onClose: () => void;
 }) {

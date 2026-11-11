@@ -41,6 +41,7 @@ export interface ProgramarePrefill {
   start?: Date;
   duration?: number;
   medicId?: number;
+  motiv?: string;
 }
 interface FormValues {
   animalId: number | null;
@@ -85,7 +86,7 @@ export function ProgramareFormModal({
       data: initialStart ? clinicDay(initialStart) : clinicNow().format('YYYY-MM-DD'),
       durataMin: String(appointment?.durataMin ?? prefill.duration ?? 30),
       dataOra: initialStart?.toISOString() ?? null,
-      motiv: appointment?.motiv ?? '',
+      motiv: appointment?.motiv ?? prefill.motiv ?? '',
     },
     validate: {
       animalId: (value) => (value ? null : 'Animalul este obligatoriu.'),

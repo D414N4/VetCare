@@ -1,9 +1,11 @@
 :root[data-mantine-color-scheme='light'] {
   --vetcare-page-background: var(--mantine-color-gray-0);
+  --vetcare-card-background: var(--mantine-color-white);
 }
 
 :root[data-mantine-color-scheme='dark'] {
   --vetcare-page-background: var(--mantine-color-dark-8);
+  --vetcare-card-background: var(--mantine-color-dark-6);
 }
 
 body,
@@ -17,4 +19,29 @@ body,
 
 .mantine-Button-label {
   white-space: normal;
+}
+
+/* Acțiunile rândului rămân vizibile când un tabel lat se derulează orizontal. */
+.vetcare-sticky-actions {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background-color: var(--vetcare-card-background);
+  /* Rândurile colorate (ex. stoc critic) își setează nuanța și pe celula fixată. */
+  background-image: linear-gradient(
+    var(--vetcare-row-tint, transparent),
+    var(--vetcare-row-tint, transparent)
+  );
+  box-shadow: inset 1px 0 0 var(--mantine-color-default-border);
+  white-space: nowrap;
+}
+
+.vetcare-sticky-actions .mantine-Button-label {
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .mantine-Table-tr[data-hover]:hover > .vetcare-sticky-actions {
+    background-color: var(--tr-hover-bg);
+  }
 }

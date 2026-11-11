@@ -38,6 +38,10 @@ export const useAnimale = (params: AnimaleParams) =>
     queryKey: animalKeys.list(params),
     queryFn: async () => (await api.get<Paginated<AnimalDto>>('/animale', { params })).data,
   });
+export const animalQuery = (id: number) => ({
+  queryKey: animalKeys.detail(id),
+  queryFn: async () => (await api.get<AnimalDto>(`/animale/${id}`)).data,
+});
 export const useAnimal = (id: number | null) =>
   useQuery({
     queryKey: animalKeys.detail(id),

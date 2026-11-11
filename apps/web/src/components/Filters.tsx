@@ -31,17 +31,51 @@ export function ActivFilter({
   );
 }
 export type DateRange = [string | null, string | null];
+export interface DateRangePreset {
+  label: string;
+  value: DateRange;
+}
 export function DateRangeFilter({
   value,
   onChange,
   label = 'Perioadă',
+  presets = defaultPresets(),
+  clearable = true,
 }: {
   value: DateRange;
   onChange: (value: DateRange) => void;
   label?: string;
+  presets?: DateRangePreset[];
+  clearable?: boolean;
 }) {
+  return (
+    <Group align="end">
+      <DatePickerInput
+        type="range"
+        label={label}
+        value={value}
+        onChange={onChange}
+        clearable={clearable}
+        valueFormat="DD.MM.YYYY"
+      />
+      <Menu>
+        <Menu.Target>
+          <Button variant="default">Perioade rapide</Button>
+        </Menu.Target>
+        <Menu.Dropdown>
+          {presets.map((preset) => (
+            <Menu.Item key={preset.label} onClick={() => onChange(preset.value)}>
+              {preset.label}
+            </Menu.Item>
+          ))}
+        </Menu.Dropdown>
+      </Menu>
+    </Group>
+  );
+}
+function defaultPresets(): DateRangePreset[] {
   const today = clinicNow();
-  const presets: { label: string; value: DateRange }[] = [
+  return [
     { label: 'Azi', value: [today.format('YYYY-MM-DD'), today.format('YYYY-MM-DD')] },
     {
       label: 'Ultimele 7 zile',
@@ -59,28 +93,4 @@ export function DateRangeFilter({
       value: [today.startOf('year').format('YYYY-MM-DD'), today.endOf('year').format('YYYY-MM-DD')],
     },
   ];
-  return (
-    <Group align="end">
-      <DatePickerInput
-        type="range"
-        label={label}
-        value={value}
-        onChange={onChange}
-        clearable
-        valueFormat="DD.MM.YYYY"
-      />
-      <Menu>
-        <Menu.Target>
-          <Button variant="default">Perioade rapide</Button>
-        </Menu.Target>
-        <Menu.Dropdown>
-          {presets.map((preset) => (
-            <Menu.Item key={preset.label} onClick={() => onChange(preset.value)}>
-              {preset.label}
-            </Menu.Item>
-          ))}
-        </Menu.Dropdown>
-      </Menu>
-    </Group>
-  );
 }

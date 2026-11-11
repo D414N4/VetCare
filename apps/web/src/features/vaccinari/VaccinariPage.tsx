@@ -13,22 +13,13 @@ import {
   PageHeader,
   StatusBadge,
 } from '../../components';
-import { clinicNow, dayjs } from '../../utils/dates';
 import { useCatalogLastPage } from '../medici/catalog';
 import { ownerName } from '../proprietari/common';
 import { useClinicalLocation } from '../consultatii/location';
 import { useVaccinareMutation, useVaccinari } from './api';
+import { rapelStatus } from './common';
 import { VaccinareEditModal, VaccinareExternaFormModal } from './VaccinareForm';
 
-export function rapelStatus(date: string | null) {
-  if (!date) return 'fara';
-  const today = clinicNow().format('YYYY-MM-DD');
-  return date < today
-    ? 'restant'
-    : date <= dayjs(today).add(30, 'day').format('YYYY-MM-DD')
-      ? 'curand'
-      : 'valabil';
-}
 export function Component() {
   const { params, update, onSort } = useClinicalLocation(true);
   const query = useVaccinari(params);

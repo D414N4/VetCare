@@ -1,4 +1,4 @@
-import { Card, Group, Stack, Text, Title } from '@mantine/core';
+import { Card, Group, Stack, Text, Title, type MantineColor } from '@mantine/core';
 import { IconArrowDownRight, IconArrowUpRight, IconFileSpreadsheet } from '@tabler/icons-react';
 import { Button } from '@mantine/core';
 import { Link } from 'react-router';
@@ -14,17 +14,19 @@ export interface KpiCardProps {
   variation?: { value: string; positive: boolean };
   icon?: ReactNode;
   href?: string;
+  /** Culoarea valorii, pentru indicatorii de stare (critic, restant…). */
+  color?: MantineColor;
 }
-export function KpiCard({ title, value, subtext, variation, icon, href }: KpiCardProps) {
+export function KpiCard({ title, value, subtext, variation, icon, href, color }: KpiCardProps) {
   const content = (
     <Stack gap="xs">
-      <Group justify="space-between">
+      <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
         <Text size="sm" c="dimmed">
           {title}
         </Text>
         {icon}
       </Group>
-      <Text size="xl" fw={700}>
+      <Text size="xl" fw={700} c={color}>
         {value}
       </Text>
       {subtext && (
@@ -82,11 +84,13 @@ export function ExportCsvButton<T>({
   columns,
   rows,
   disabled,
+  label = 'Export CSV',
 }: {
   filename: string;
   columns: CsvColumn<T>[];
   rows: T[];
   disabled?: boolean;
+  label?: string;
 }) {
   return (
     <Button
@@ -95,7 +99,7 @@ export function ExportCsvButton<T>({
       leftSection={<IconFileSpreadsheet size={16} />}
       onClick={() => exportCsv(filename, columns, rows)}
     >
-      Exportă CSV
+      {label}
     </Button>
   );
 }

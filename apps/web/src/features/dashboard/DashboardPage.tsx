@@ -28,12 +28,18 @@ import {
   EmptyState,
   ErrorState,
   KpiCard,
-  Money,
   PageHeader,
   StatusBadge,
 } from '../../components';
-import { clinicNow, dayjs } from '../../utils/dates';
-import { formatDateTime, formatMedic, formatMoney, formatTime } from '../../utils/format';
+import { clinicNow } from '../../utils/dates';
+import {
+  formatDateTime,
+  formatLongDate,
+  formatMedic,
+  formatMoney,
+  formatMonth,
+  formatTime,
+} from '../../utils/format';
 import { UrgentaModal } from '../consultatii/UrgentaModal';
 import { ProgramareDetailDrawer } from '../programari/ProgramareDetailDrawer';
 import { ProgramareFormModal } from '../programari/ProgramareFormModal';
@@ -138,7 +144,7 @@ export function Component() {
     <Stack>
       <PageHeader
         title={`${greeting(now.hour())}, ${utilizator?.numeComplet ?? ''}`}
-        description={now.format('dddd, D MMMM YYYY')}
+        description={formatLongDate(now.format('YYYY-MM-DD'))}
         actions={
           <Group gap="xs">
             {access.bookingActions && (
@@ -206,7 +212,7 @@ export function Component() {
             {access.revenue && i.incasariLunaCurenta !== null && (
               <KpiCard
                 title="Încasări luna curentă"
-                value={<Money value={i.incasariLunaCurenta} />}
+                value={formatMoney(i.incasariLunaCurenta)}
                 variation={variation ?? undefined}
                 icon={<IconCash size={20} />}
               />
@@ -244,7 +250,7 @@ export function Component() {
               <BarChart
                 data={data.incasariUltimele6Luni.map((row) => ({
                   ...row,
-                  eticheta: dayjs(`${row.luna}-01`).format('MMM YYYY'),
+                  eticheta: formatMonth(row.luna),
                 }))}
               >
                 <CartesianGrid strokeDasharray="3 3" />
