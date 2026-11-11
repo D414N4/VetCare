@@ -85,7 +85,7 @@ describe('Generatoarele deterministe F1', () => {
   let probe: GeneratorProbe;
 
   beforeAll(() => {
-    // Faker 10 este ESM; procesul Node 22 folosește loaderul nativ, nu loaderul CJS al Jest.
+    // Faker 10 este ESM; un proces Node separat folosește loaderul nativ, nu loaderul CJS al Jest.
     const output = execFileSync(
       process.execPath,
       ['-r', 'ts-node/register/transpile-only', '-e', probeProgram],

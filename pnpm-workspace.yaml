@@ -1,3 +1,16 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+storeDir: .pnpm-store
+cacheDir: .tmp/pnpm-cache
+updateNotifier: false
+pmOnFail: error
+engineStrict: true
+
+allowBuilds:
+  '@nestjs/core': true
+  bcrypt: true
+  esbuild: true
+  '@parcel/watcher': false
+  '@scarf/scarf': false
