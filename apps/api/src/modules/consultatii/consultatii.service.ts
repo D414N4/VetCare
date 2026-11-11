@@ -241,12 +241,12 @@ export class ConsultatiiService {
           lock: { mode: 'pessimistic_write' },
         });
         if (!programare) throw new NotFoundException('Programarea nu a fost găsită.');
+        if (user.rol === Rol.MEDIC && user.medicId !== programare.medicId)
+          throw new ForbiddenException('Puteți modifica doar consultațiile proprii.');
         if (programare.animalId !== snapshot.animalId || programare.medicId !== snapshot.medicId)
           throw new ConflictException(
             'Asocierile programării s-au schimbat între timp. Reîncărcați datele și încercați din nou.',
           );
-        if (user.rol === Rol.MEDIC && user.medicId !== programare.medicId)
-          throw new ForbiddenException('Puteți modifica doar consultațiile proprii.');
         if (await manager.getRepository(Consultatie).existsBy({ programareId: programare.id }))
           throw new ConflictException(DUPLICATE);
         if (

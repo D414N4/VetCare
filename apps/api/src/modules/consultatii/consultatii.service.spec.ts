@@ -168,6 +168,19 @@ describe('ConsultatiiService', () => {
     expect(() => service.create({ programareId: 4 }, receptie)).toThrow(ForbiddenException);
   });
 
+  it('BR-20: programarea mutată concurent la alt medic dă 403 medicului, iar adminului 409', async () => {
+    const snapshot = appointment();
+    const moved = Object.assign(new Programare(), { ...snapshot, medicId: 6 });
+    lockReturning(repos.get(Programare)!, 'programare', () => moved);
+    await expect(service.create({ programareId: 4 }, medic)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    await expect(service.create({ programareId: 4 }, admin)).rejects.toThrow(
+      'Asocierile programării s-au schimbat între timp.',
+    );
+    expect(repos.get(Consultatie)!.save).not.toHaveBeenCalled();
+  });
+
   it('BR-22: refuză a doua consultație pentru aceeași programare', async () => {
     appointment();
     repos.get(Consultatie)!.existsBy.mockResolvedValue(true);
