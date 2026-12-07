@@ -72,17 +72,20 @@ body,
   }
 }
 
-/* Tabelele consultației: antetele și sumele nu se rup pe rânduri. */
+/* Tabelele consultației: cuvintele nu se rup la mijloc, antetele și sumele nu se rup pe rânduri. */
+.vetcare-lines {
+  overflow-wrap: break-word;
+}
 .vetcare-lines th,
 .vetcare-lines td.vetcare-nowrap {
   white-space: nowrap;
 }
 
-/* Consultația are coloana principală 8/12: coloanele secundare se pliază sub alta până la `xl`. */
+/* Consultația are coloana principală 8/12: coloanele secundare se pliază sub alta până la 1920 px. */
 .vetcare-until-xl {
   display: none;
 }
-@media (min-width: 48em) and (max-width: 87.99em) {
+@media (min-width: 48em) and (max-width: 119.99em) {
   .vetcare-from-xl {
     display: none;
   }
