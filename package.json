@@ -13,6 +13,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:e2e": "pnpm --filter api test:e2e",
+    "test:ui": "pnpm --filter e2e-ui test:ui",
     "format": "prettier --write .",
     "db:up": "docker compose up -d db",
     "db:migrate": "pnpm --filter api db:migrate",
