@@ -54,15 +54,40 @@ body,
 }
 
 /* Coloane secundare ascunse cât meniul lateral îngustează conținutul (între `sm` și prag). */
+.vetcare-until-md {
+  display: none;
+}
 @media (min-width: 48em) and (max-width: 61.99em) {
   .vetcare-from-md {
     display: none;
+  }
+  .vetcare-until-md {
+    display: block;
   }
 }
 
 @media (min-width: 48em) and (max-width: 74.99em) {
   .vetcare-from-lg {
     display: none;
+  }
+}
+
+/* Tabelele consultației: antetele și sumele nu se rup pe rânduri. */
+.vetcare-lines th,
+.vetcare-lines td.vetcare-nowrap {
+  white-space: nowrap;
+}
+
+/* Consultația are coloana principală 8/12: coloanele secundare se pliază sub alta până la `xl`. */
+.vetcare-until-xl {
+  display: none;
+}
+@media (min-width: 48em) and (max-width: 87.99em) {
+  .vetcare-from-xl {
+    display: none;
+  }
+  .vetcare-until-xl {
+    display: block;
   }
 }
 

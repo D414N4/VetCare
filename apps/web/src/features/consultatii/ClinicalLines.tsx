@@ -1,5 +1,18 @@
 import { useState } from 'react';
-import { Badge, Button, Card, Group, NumberInput, Stack, Table, Text, Title } from '@mantine/core';
+import {
+  ActionIcon,
+  Badge,
+  Button,
+  Card,
+  Group,
+  NumberInput,
+  Stack,
+  Table,
+  Text,
+  Title,
+  Tooltip,
+} from '@mantine/core';
+import { IconPencil, IconTrash } from '@tabler/icons-react';
 import { useForm } from '@mantine/form';
 import type { ConsultatieDto, PrescriptieDto } from '@vetcare/shared';
 import { CATEGORIE_SERVICIU_LABELS } from '@vetcare/shared';
@@ -52,6 +65,49 @@ function ServiceQuantityInput({
   );
 }
 
+function LineAction({
+  label,
+  danger = false,
+  disabled,
+  onClick,
+}: {
+  label: 'Editează' | 'Șterge';
+  danger?: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const Icon = danger ? IconTrash : IconPencil;
+  return (
+    <Tooltip label={label}>
+      <ActionIcon
+        variant="subtle"
+        color={danger ? 'red' : undefined}
+        aria-label={label}
+        disabled={disabled}
+        onClick={onClick}
+      >
+        <Icon size={18} />
+      </ActionIcon>
+    </Tooltip>
+  );
+}
+
+/** Durata și instrucțiunile, afișate sub doză când coloanele lor sunt ascunse. */
+export const prescriptionDetails = (line: Pick<PrescriptieDto, 'durataZile' | 'instructiuni'>) =>
+  [line.durataZile ? `${line.durataZile} zile` : null, line.instructiuni]
+    .filter(Boolean)
+    .join(' · ');
+
+const EliberatBadge = ({ eliberat }: { eliberat: boolean }) => (
+  <Badge color={eliberat ? 'teal' : 'gray'}>{eliberat ? 'Din clinică' : 'Rețetă'}</Badge>
+);
+
+const actionsHeader = (
+  <Table.Th key="actiuni">
+    <span className="vetcare-visually-hidden">Acțiuni</span>
+  </Table.Th>
+);
+
 export function ClinicalLines({ dto, locked }: { dto: ConsultatieDto; locked: boolean }) {
   const mutation = useConsultatieMutation(dto.id);
   const [prescription, setPrescription] = useState<PrescriptieDto | null | undefined>();
@@ -83,26 +139,24 @@ export function ClinicalLines({ dto, locked }: { dto: ConsultatieDto; locked: bo
           <Title order={3}>Servicii prestate</Title>
           {dto.servicii.length ? (
             <Table.ScrollContainer minWidth={620}>
-              <Table>
+              <Table className="vetcare-lines">
                 <Table.Thead>
                   <Table.Tr>
-                    {[
-                      'Serviciu',
-                      'Categorie',
-                      'Cantitate',
-                      'Preț aplicat',
-                      'Valoare',
-                      ...(editable ? ['Acțiuni'] : []),
-                    ].map((label) => (
-                      <Table.Th key={label}>{label}</Table.Th>
-                    ))}
+                    <Table.Th>Serviciu</Table.Th>
+                    <Table.Th className="vetcare-from-md">Categorie</Table.Th>
+                    <Table.Th>Cantitate</Table.Th>
+                    <Table.Th className="vetcare-from-md">Preț aplicat</Table.Th>
+                    <Table.Th>Valoare</Table.Th>
+                    {editable && actionsHeader}
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
                   {dto.servicii.map((line) => (
                     <Table.Tr key={line.id}>
                       <Table.Td>{line.denumire}</Table.Td>
-                      <Table.Td>{CATEGORIE_SERVICIU_LABELS[line.categorie]}</Table.Td>
+                      <Table.Td className="vetcare-nowrap vetcare-from-md">
+                        {CATEGORIE_SERVICIU_LABELS[line.categorie]}
+                      </Table.Td>
                       <Table.Td>
                         {editable ? (
                           <ServiceQuantityInput
@@ -125,24 +179,22 @@ export function ClinicalLines({ dto, locked }: { dto: ConsultatieDto; locked: bo
                           line.cantitate
                         )}
                       </Table.Td>
-                      <Table.Td>
+                      <Table.Td className="vetcare-nowrap vetcare-from-md">
                         <Money value={line.pretAplicat} />
                       </Table.Td>
-                      <Table.Td>
+                      <Table.Td className="vetcare-nowrap">
                         <Money value={line.valoare} />
                       </Table.Td>
                       {editable && (
-                        <Table.Td>
-                          <Button
-                            color="red"
-                            variant="subtle"
+                        <Table.Td w={1}>
+                          <LineAction
+                            label="Șterge"
+                            danger
                             disabled={busy}
                             onClick={() =>
                               remove(`/servicii/${line.id}`, `Ștergeți serviciul ${line.denumire}?`)
                             }
-                          >
-                            Șterge
-                          </Button>
+                          />
                         </Table.Td>
                       )}
                     </Table.Tr>
@@ -205,52 +257,58 @@ export function ClinicalLines({ dto, locked }: { dto: ConsultatieDto; locked: bo
           </Group>
           {dto.prescriptii.length ? (
             <Table.ScrollContainer minWidth={800}>
-              <Table>
+              <Table className="vetcare-lines">
                 <Table.Thead>
                   <Table.Tr>
-                    {[
-                      'Medicament',
-                      'Cantitate',
-                      'Doză',
-                      'Durată (zile)',
-                      'Instrucțiuni',
-                      'Eliberat',
-                      'Valoare',
-                      ...(editable ? ['Acțiuni'] : []),
-                    ].map((label) => (
-                      <Table.Th key={label}>{label}</Table.Th>
-                    ))}
+                    <Table.Th>Medicament</Table.Th>
+                    <Table.Th>Cantitate</Table.Th>
+                    <Table.Th>Doză</Table.Th>
+                    <Table.Th className="vetcare-from-xl">Durată (zile)</Table.Th>
+                    <Table.Th className="vetcare-from-xl">Instrucțiuni</Table.Th>
+                    <Table.Th className="vetcare-from-md">Eliberat</Table.Th>
+                    <Table.Th>Valoare</Table.Th>
+                    {editable && actionsHeader}
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
                   {dto.prescriptii.map((line) => (
                     <Table.Tr key={line.id}>
-                      <Table.Td>{line.denumire}</Table.Td>
-                      <Table.Td>{formatQuantity(line.cantitate, line.unitateMasura)}</Table.Td>
-                      <Table.Td>{line.doza}</Table.Td>
-                      <Table.Td>{line.durataZile ?? '—'}</Table.Td>
-                      <Table.Td>{line.instructiuni ?? '—'}</Table.Td>
                       <Table.Td>
-                        <Badge color={line.eliberat ? 'teal' : 'gray'}>
-                          {line.eliberat ? 'Din clinică' : 'Rețetă'}
-                        </Badge>
+                        {line.denumire}
+                        <div className="vetcare-until-md">
+                          <EliberatBadge eliberat={line.eliberat} />
+                        </div>
+                      </Table.Td>
+                      <Table.Td className="vetcare-nowrap">
+                        {formatQuantity(line.cantitate, line.unitateMasura)}
                       </Table.Td>
                       <Table.Td>
+                        {line.doza}
+                        {prescriptionDetails(line) && (
+                          <Text size="xs" c="dimmed" className="vetcare-until-xl">
+                            {prescriptionDetails(line)}
+                          </Text>
+                        )}
+                      </Table.Td>
+                      <Table.Td className="vetcare-from-xl">{line.durataZile ?? '—'}</Table.Td>
+                      <Table.Td className="vetcare-from-xl">{line.instructiuni ?? '—'}</Table.Td>
+                      <Table.Td className="vetcare-from-md">
+                        <EliberatBadge eliberat={line.eliberat} />
+                      </Table.Td>
+                      <Table.Td className="vetcare-nowrap">
                         <Money value={line.valoare} />
                       </Table.Td>
                       {editable && (
-                        <Table.Td>
-                          <Group gap="xs" wrap="nowrap">
-                            <Button
-                              variant="subtle"
+                        <Table.Td w={1}>
+                          <Group gap={4} wrap="nowrap">
+                            <LineAction
+                              label="Editează"
                               disabled={busy}
                               onClick={() => setPrescription(line)}
-                            >
-                              Editează
-                            </Button>
-                            <Button
-                              color="red"
-                              variant="subtle"
+                            />
+                            <LineAction
+                              label="Șterge"
+                              danger
                               disabled={busy}
                               onClick={() =>
                                 remove(
@@ -258,9 +316,7 @@ export function ClinicalLines({ dto, locked }: { dto: ConsultatieDto; locked: bo
                                   `Ștergeți prescripția ${line.denumire}?${line.eliberat ? ' Cantitatea va fi readăugată în stoc.' : ''}`,
                                 )
                               }
-                            >
-                              Șterge
-                            </Button>
+                            />
                           </Group>
                         </Table.Td>
                       )}
@@ -286,14 +342,13 @@ export function ClinicalLines({ dto, locked }: { dto: ConsultatieDto; locked: bo
           </Group>
           {dto.vaccinari.length ? (
             <Table.ScrollContainer minWidth={500}>
-              <Table>
+              <Table className="vetcare-lines">
                 <Table.Thead>
                   <Table.Tr>
-                    {['Vaccin', 'Serie lot', 'Rapel', ...(editable ? ['Acțiuni'] : [])].map(
-                      (label) => (
-                        <Table.Th key={label}>{label}</Table.Th>
-                      ),
-                    )}
+                    {['Vaccin', 'Serie lot', 'Rapel'].map((label) => (
+                      <Table.Th key={label}>{label}</Table.Th>
+                    ))}
+                    {editable && actionsHeader}
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -305,18 +360,16 @@ export function ClinicalLines({ dto, locked }: { dto: ConsultatieDto; locked: bo
                         <DateText value={line.dataRapel} />
                       </Table.Td>
                       {editable && (
-                        <Table.Td>
-                          <Group gap="xs" wrap="nowrap">
-                            <Button
-                              variant="subtle"
+                        <Table.Td w={1}>
+                          <Group gap={4} wrap="nowrap">
+                            <LineAction
+                              label="Editează"
                               disabled={busy}
                               onClick={() => setVaccination(line.id)}
-                            >
-                              Editează
-                            </Button>
-                            <Button
-                              color="red"
-                              variant="subtle"
+                            />
+                            <LineAction
+                              label="Șterge"
+                              danger
                               disabled={busy}
                               onClick={() =>
                                 remove(
@@ -324,9 +377,7 @@ export function ClinicalLines({ dto, locked }: { dto: ConsultatieDto; locked: bo
                                   `Ștergeți vaccinarea ${line.vaccin}? O doză va fi readăugată în stoc.`,
                                 )
                               }
-                            >
-                              Șterge
-                            </Button>
+                            />
                           </Group>
                         </Table.Td>
                       )}

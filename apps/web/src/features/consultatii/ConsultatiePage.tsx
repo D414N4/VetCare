@@ -284,13 +284,13 @@ export function Component() {
         {reason && <Alert color="gray">{reason}</Alert>}
         <ConsultationHeader dto={dto} appointment={appointmentQuery.data} />
         <Grid>
-          <Grid.Col span={{ base: 12, md: 8 }}>
+          <Grid.Col span={{ base: 12, lg: 8 }}>
             <Stack>
               <ClinicalExam key={dto.id} ref={exam} dto={dto} locked={mutation.isPending} />
               <ClinicalLines dto={dto} locked={mutation.isPending} />
             </Stack>
           </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 4 }}>
+          <Grid.Col span={{ base: 12, lg: 4 }}>
             <Stack>
               <Card withBorder>
                 <Title order={4} mb="xs">
