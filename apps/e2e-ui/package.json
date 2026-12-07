@@ -7,12 +7,14 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "browsers": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium",
-    "test:ui": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test"
+    "test:ui": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test --project=scenariu --project=rute --project=revizie",
+    "capturi": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test --project=capturi"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@types/node": "^24.19.2",
     "@types/pg": "^8.23.1",
+    "pdfjs-dist": "^6.5.438",
     "pg": "^8.23.1",
     "typescript": "~5.9.3"
   }

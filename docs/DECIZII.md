@@ -799,3 +799,41 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
   …: disponibil …” (și de API cu 409, dacă stocul se schimbă între timp).
 - Motiv: utilizatorul vede de ce cererea nu e posibilă în loc să elibereze
   din greșeală tot stocul (BR-29). Corectură în codul fazei F7.
+
+## 2026-12-07 — F9 — Tabelele consultației la lățimi intermediare
+
+- Context: în M7 (consultație), cardul principal ocupă 8/12 din conținut.
+  Tabelele „Servicii prestate”, „Prescripții” și „Vaccinări” cu toate
+  coloanele derulau orizontal la 768–1280 px, iar la 1440 px coloana „Doză”
+  rupea cuvintele la mijloc (pagina folosește `overflow-wrap: anywhere`).
+- Decizie: coloana laterală apare de la `lg` (1200 px). „Durată” și
+  „Instrucțiuni” se pliază sub „Doză” până la 1920 px. „Categorie” și „Preț
+  aplicat” se ascund la 768–991 px, iar insigna „Eliberat” trece sub numele
+  medicamentului. Acțiunile pe rând sunt pictograme cu tooltip și
+  `aria-label`. Tabelele liniilor folosesc `overflow-wrap: break-word`.
+- Motiv: fără derulare orizontală la 768 și 1280 px (UI.md §7), fără să se
+  piardă informație. Corectură în codul fazei F7.
+
+## 2026-12-07 — F9 — Validarea nativă a browserului
+
+- Context: formularele de vaccinare (M8, consultație), prescripție,
+  serviciu prestat și urgență nu aveau `noValidate`. Browserul afișa bula
+  lui nativă, în engleză („Please fill out this field.”), în locul erorilor
+  Mantine în română.
+- Decizie: toate formularele folosesc `noValidate`; validarea rămâne cea din
+  `@mantine/form` și cea din API.
+- Motiv: mesajele de validare sunt în română, pe câmp (UI.md §7). Corectură
+  în codul fazelor F4 și F7.
+
+## 2026-12-07 — F9 — Capturile de ecran și PDF-urile ca imagine
+
+- Context: F9 cere capturi în `docs/capturi/`, inclusiv prima pagină a
+  PDF-ului facturii și a fișei pacientului. Chromium headless nu randează
+  PDF-uri.
+- Decizie: proiectul Playwright `capturi` (`pnpm --filter e2e-ui capturi`)
+  generează capturile. PDF-urile se descarcă prin API și se randează cu
+  `pdfjs-dist` (devDependency doar în `apps/e2e-ui`) pe un canvas. `pnpm
+  test:ui` rulează doar proiectele `scenariu`, `rute` și `revizie`, deoarece
+  capturile modifică fișiere comise.
+- Motiv: capturile se pot regenera reproductibil pe orice sistem de operare,
+  fără unelte externe. Pachetul nu ajunge în aplicație.
