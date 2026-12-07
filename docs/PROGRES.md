@@ -580,7 +580,7 @@ Verificare (Node 24.22.2, pnpm 12.18.0):
 
 ## F9 — Tablou de bord, finisare, testare, Docker
 
-Status: **în lucru**
+Status: **gata** (2026-12-07)
 
 Pornire: auditul din 2026-12-07 (F0–F8 complete, F9 parțială). Tabloul de
 bord pe roluri (adus în F7), testele e2e din §8.2 și testele frontend din
@@ -588,42 +588,152 @@ bord pe roluri (adus în F7), testele e2e din §8.2 și testele frontend din
 
 ### 1. Distribuția Docker
 
-- [ ] `apps/api/Dockerfile` multi-stage (`turbo prune api --docker`, `pnpm install --frozen-lockfile`, `turbo run build --filter=api`); imaginea finală: `dist/`, `node_modules` de producție, `package.json`; Node 24 și pnpm 12 fixate exact.
-- [ ] `apps/web/Dockerfile` multi-stage, imagine finală nginx.
-- [ ] `docker/nginx.conf`: `try_files $uri /index.html`, proxy `/api/` → `http://api:3000/api/`, antetele `Host` / `X-Forwarded-*`, limite pentru PDF-uri.
-- [ ] Serviciile `api` (migrări, `SEED_ON_START` doar pe baza goală, healthcheck `/api/health`) și `web` (8080, după `api` sănătos) în `docker-compose.yml`.
-- [ ] `.dockerignore` pentru fiecare aplicație; variabile cu valori implicite sigure.
-- [ ] Test pe copie curată (`.tmp/clean-clone`, proiectul `vetcare-clean`): containere `healthy`, aplicația la :8080, login pe toate rolurile, liste și rapoarte cu seed, PDF prin nginx; curățare.
+- [x] `apps/api/Dockerfile` multi-stage (`turbo prune api --docker`, `pnpm install --frozen-lockfile`, `turbo run build --filter=api`); imaginea finală: `dist/`, `node_modules` de producție, `package.json`; Node 24.22.2 și pnpm 12.18.0 fixate exact.
+- [x] `apps/web/Dockerfile` multi-stage, imagine finală nginx.
+- [x] `docker/nginx.conf`: `try_files $uri /index.html`, proxy `/api/` → `http://api:3000/api/`, antetele `Host` / `X-Forwarded-*`, limite pentru PDF-uri.
+- [x] Serviciile `api` (migrări, `SEED_ON_START` doar pe baza goală, healthcheck `/api/health`) și `web` (8080, după `api` sănătos) în `docker-compose.yml`.
+- [x] `.dockerignore` pentru fiecare aplicație; variabile cu valori implicite sigure.
+- [x] Test pe copie curată (`.tmp/clean-clone`, proiectul `vetcare-clean`): containere `healthy`, aplicația servită de nginx la http://localhost:8080, login pe toate rolurile, liste și rapoarte cu seed, PDF prin nginx; curățare.
 
 ### 2. Teste de acceptanță prin browser (Playwright)
 
-- [ ] Pachet `apps/e2e-ui` cu Playwright, `pnpm test:ui` (Docker :8080 sau dev :5173).
-- [ ] Scenariul §9.3 pașii 1–9 prin interfață (cu scurtcircuitul documentat pentru pasul 3 în afara programului).
-- [ ] Test de fum pe toate rutele din UI.md §3.6, pentru fiecare rol: încărcare, fără erori de consolă, fără 5xx, „Acces interzis” pe rutele interzise.
+- [x] Pachet `apps/e2e-ui` cu Playwright, `pnpm test:ui` (Docker sau dev, prin `UI_BASE_URL`).
+- [x] Scenariul §9.3 pașii 1–9 prin interfață (cu scurtcircuitul documentat pentru pasul 3 în afara programului).
+- [x] Test de fum pe toate rutele din UI.md §3.6, pentru fiecare rol: încărcare, fără erori de consolă, fără 5xx, „Acces interzis” pe rutele interzise.
 
 ### 3. Revizia UI (UI.md §7, fiecare pagină)
 
-- [ ] Schelet, stare goală, eroare cu „Reîncearcă”.
-- [ ] Butoane de scriere pe roluri; validări, notificări, `loading`, confirmări.
-- [ ] Filtre și paginare în URL.
-- [ ] Temele luminoasă și întunecată; 375 / 768 / 1280 px, fără derulare orizontală a paginii la 768 și 1280 px (automatizat).
-- [ ] Tabelul pagină × criteriu completat mai jos.
+- [x] Schelet, stare goală, eroare cu „Reîncearcă”.
+- [x] Butoane de scriere pe roluri; validări, notificări, `loading`, confirmări.
+- [x] Filtre și paginare în URL.
+- [x] Temele luminoasă și întunecată; 375 / 768 / 1280 px, fără derulare orizontală a paginii la 768 și 1280 px (automatizat).
+- [x] Tabelul pagină × criteriu completat mai jos.
 
 ### 4. Probleme cunoscute
 
-- [ ] Avertismentul Swagger „Duplicate DTO detected: UpdateServiciuDto” eliminat.
-- [ ] R2 și R5 fără derulare orizontală la 1280 px.
-- [ ] Marcajul de fază al tabloului de bord din `navigation.ts`.
-- [ ] Tag-ul `faza-F8` (anterior migrării Node 24 / pnpm 12) — notă despre verificări.
-- [ ] Comparația SQL a rapoartelor cu RAPOARTE.md refăcută.
+- [x] Avertismentul Swagger „Duplicate DTO detected: UpdateServiciuDto” eliminat (`UpdateServiciuPrestatDto`); API-ul pornește cu 0 avertismente (dev și Docker).
+- [x] R2 și R5 fără derulare orizontală la 1280 px (și la 768 px), verificat automat în testul de rute.
+- [x] Marcajele de fază eliminate din `navigation.ts` (nu aveau rol funcțional).
+- [x] Tag-ul `faza-F8` e anterior migrării la Node 24 / pnpm 12 și **nu a fost mutat**. Verificările F0–F8 de mai jos au fost refăcute după migrare, pe Node 24.22.2 / pnpm 12.18.0, și sunt cele valabile.
+- [x] Comparația SQL a rapoartelor cu RAPOARTE.md refăcută pe codul și baza curente (`node .tmp/F8-sql-compare.mjs`, 2026-12-07 20:24): **226 de comparații, 0 diferențe**.
 
 ### 5. Capturi de ecran
 
-- [ ] `docs/capturi/` (1440×900, `deviceScaleFactor: 2`, temă luminoasă) și `docs/capturi/README.md`.
+- [x] `docs/capturi/` (1440×900, `deviceScaleFactor: 2`, temă luminoasă): 32 de imagini, cu `docs/capturi/README.md`. Se regenerează cu `pnpm --filter e2e-ui capturi`, după scenariu.
 
 ### 6. Finalizare
 
-- [ ] README complet.
-- [ ] Verificarea finală: porți, `pnpm test:e2e`, `pnpm test:ui`, `pnpm db:reset` + SEED §9, Docker pe copie curată, API fără avertismente.
-- [ ] Criteriile „Gata când” F0–F9 rebifate pe baza verificărilor finale.
-- [ ] Commit final, tag-urile `faza-F9` și `v1.0`.
+- [x] README complet.
+- [x] Verificarea finală: porți, `pnpm test:e2e`, `pnpm test:ui`, `pnpm db:reset` + SEED §9, Docker pe copie curată, API fără avertismente.
+- [x] Criteriile „Gata când” F0–F9 rebifate pe baza verificărilor finale (tabelul de mai jos).
+- [x] Commit final, tag-urile `faza-F9` și `v1.0`.
+
+### Verificarea finală (2026-12-07, Node 24.22.2, pnpm 12.18.0)
+
+| Verificare                                                                                                               | Rezultat                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint --force && pnpm typecheck --force && pnpm test --force && pnpm build --force` (20:04–20:05, fără cache turbo) | exit 0; API 624/624, web 296/296 (26 de fișiere), shared 2/2                                                                                                                                                                                                     |
+| `pnpm test:e2e` (20:05)                                                                                                  | 17/17                                                                                                                                                                                                                                                            |
+| `pnpm db:reset` + SEED §9 (20:06)                                                                                        | 300 / 435 / 2.822 / 2.230 / 3.236 / 1.483 / 652 / 2.204; programări azi 17; rapeluri 30 zile 74, restante 43; stoc critic 3, atenție 3, ok 17; facturi anulate 6, emise 46, plătite 2.152; totaluri inconsistente 0; consultații deschise 7 — toate în intervale |
+| `pnpm test:ui` (20:06–20:15, după `db:reset`)                                                                            | **161/161** (scenariu 8, rute 66, revizie 87 = 72 stări/roluri + 15 formulare)                                                                                                                                                                                   |
+| Pornirea API-ului din `dist/`                                                                                            | „Nest application successfully started”, 0 linii WARN / „Duplicate DTO”                                                                                                                                                                                          |
+| Comparația SQL R1–R6                                                                                                     | 226 / 0 diferențe                                                                                                                                                                                                                                                |
+| F4 prin API (20:23)                                                                                                      | proprietar cu două animale, editare, căutare după telefon (1 rezultat, 2 animale), dezactivare refuzată cu 409 „Există programări viitoare. Anulați-le înainte de dezactivare.” (BR-05), apoi reușită după anularea programării                                  |
+| F5 prin API (20:23)                                                                                                      | miercuri 17:30 și sâmbătă 10:00 (ora României) → 400 „Programarea trebuie să fie de luni până vineri, între 09:00 și 17:00.”                                                                                                                                     |
+
+**Docker pe copie curată** (`git clone . ./.tmp/clean-clone`, commit `f2540db`,
+`docker compose -p vetcare-clean up --build -d`, porturi 5433 / 3001 / 8081 și
+`DB_DATA_DIR=./.docker-data/clean`, ca proiectul de dezvoltare să rămână neatins):
+
+- `db`, `api`, `web` → `healthy` în ~47 s; migrări + seed (`SEED_ON_START=true`) la prima pornire, cu lista conturilor demo în log.
+- `GET /` → 200 `text/html`; adresa adâncă `/programari` → 200 (`try_files`); `/api/health` → `{"status":"ok","db":"ok"}`.
+- Login admin / recepție / medic prin nginx → 200, `/api/auth/me` cu rolul corect; liste cu seed (proprietari activi 292, animale 423, facturi 2.204, medicamente 23, consultații 2.230, programări azi 17); R2–R6 și tabloul de bord → 200; medicul pe R3 → 403 „Nu aveți acces la această resursă.”
+- PDF-ul facturii prin nginx: 200 `application/pdf`, `Content-Disposition: attachment; filename="Factura-VC-2026-002204.pdf"`, 29 KB, începe cu `%PDF-`; fișa pacientului PDF: 200, 28 KB.
+- Playwright pe deployment-ul Docker: rute **66/66**, scenariul §9.3 **8/8** (20:20, varianta scurtcircuit).
+- Repornirea `api` cu `SEED_ON_START=true`: seed-ul **nu** a rulat din nou (datele scenariului au rămas, 301 proprietari); 0 avertismente.
+- Reconstruire completă cu `docker compose build --no-cache` (după `down -v` și ștergerea datelor): `pnpm install --frozen-lockfile` și `turbo run build` rulate efectiv (2/2 sarcini pe aplicație); stiva din nou `healthy`, login pe 3 roluri și PDF → 200. Imagini: api 417 MB, web 79 MB.
+- A doua copie curată, cu web-ul pe portul implicit **8080** (20:26–20:33): stiva `healthy`, `http://localhost:8080` → 200, adresa adâncă `/facturi` → 200, login pe 3 roluri → 200, 2.204 facturi, R3 → 200, PDF-ul facturii → 200 `application/pdf` prin nginx; Playwright scenariu + rute **74/74**. Prima rulare a dat un eșec în pasul 3: ajutorul `pickDate` din test verifica ziua înainte ca selectorul de dată să se deschidă și trecea în luna următoare. Am corectat testul (așteaptă calendarul; același ajutor din `screenshots.spec.ts`), am recreat stiva și am rulat din nou.
+- Curățare: `docker compose -p vetcare-clean down -v`, directorul de date șters, imaginile `vetcare-clean-*` șterse, `./.tmp/clean-clone` șters. Proiectul `vetcare` (baza de dezvoltare) a rămas neatins.
+
+### Scenariul §9.3 (Playwright, `tests/scenario.spec.ts`)
+
+| Rulare                                     | Ora (Europe/Bucharest)  | Variantă                          | Rezultat |
+| ------------------------------------------ | ----------------------- | --------------------------------- | -------- |
+| dev :5173, `bash .tmp/run-scenario.sh`     | luni 2026-12-07, 20:05  | scurtcircuit în afara programului | 8/8      |
+| dev :5173, în `pnpm test:ui`               | luni 2026-12-07, 20:06  | scurtcircuit în afara programului | 8/8      |
+| Docker :8081 (copie curată)                | luni 2026-12-07, 20:20  | scurtcircuit în afara programului | 8/8      |
+| Docker :8080 (copie curată, port implicit) | luni 2026-12-07, 20:29  | scurtcircuit în afara programului | 8/8      |
+| dev :5173, după corectura `pickDate`       | luni 2026-12-07, 20:33  | scurtcircuit în afara programului | 8/8      |
+| rularea anterioară (commit `0fd637a`)      | luni 2026-12-07, ~19:25 | scurtcircuit în afara programului | 8/8      |
+
+Varianta „azi, prin interfață, fără scurtcircuit” nu a putut rula: toate
+rulările scenariului din această sesiune au fost după ora 17:00. Ramura
+există în test (primul interval liber de azi, din `GET /programari/intervale-libere`)
+și se alege automat când testul rulează L–V, 09:00–17:00. Refuzul suprapunerii
+(409 în UI) se verifică în toate variantele, pe o zi lucrătoare viitoare.
+
+### Revizia UI — pagină × criteriu
+
+Legendă: ✅ verificat azi; ○ implementat și verificat în faza paginii, fără verificare automată azi; — nu se aplică paginii. Surse: **rute** =
+`routes.spec.ts` (3 roluri × 3 lățimi, consolă, 5xx, derulare orizontală);
+**rev** = `review.spec.ts` (schelet, eroare 500 cu „Reîncearcă”, stare goală,
+filtre în URL, butoane pe roluri); **form** = `forms.spec.ts`; **scen** =
+scenariul §9.3; **capturi** = `docs/capturi/` (temă luminoasă, revăzute vizual);
+**dark** = foaia de contact în tema întunecată la 1280 px (toate cele 23 de
+pagini autentificate, revăzută vizual).
+
+| Pagină                          | Încărcare, consolă, 5xx (rute) | Schelet + eroare „Reîncearcă” (rev) | Stare goală + filtre în URL (rev)   | Butoane pe roluri (rev, rute)                               | Validare, notificări, `loading`                                                  | Confirmări distructive  | Temă luminoasă          | Temă întunecată | 375 px | 768 px | 1280 px |
+| ------------------------------- | ------------------------------ | ----------------------------------- | ----------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------- | ----------------------- | --------------- | ------ | ------ | ------- |
+| `/login`                        | ✅ (fiecare autentificare)     | —                                   | —                                   | —                                                           | ✅ (API 401 „Email sau parolă incorecte.”, azi; afișarea în UI verificată în F2) | —                       | ✅ capturi              | —               | ✅     | ✅     | ✅      |
+| `/` Tablou de bord              | ✅                             | ✅                                  | —                                   | ✅                                                          | —                                                                                | —                       | ✅ capturi ×3 roluri    | ✅              | ✅     | ✅     | ✅      |
+| `/programari` M6                | ✅                             | ✅                                  | — (calendar)                        | ✅                                                          | ✅ form, scen (409 suprapunere)                                                  | ○ (anulare, F5)         | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/consultatii` M7 listă         | ✅                             | ✅                                  | ✅                                  | ✅                                                          | ✅ form                                                                          | —                       | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/consultatii/:id` M7           | ✅                             | ✅                                  | —                                   | ✅ (scen: medicul completează; ○ recepția doar citește, F6) | ✅ scen (linii, închidere)                                                       | ✅ scen (redeschidere)  | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/proprietari` M1               | ✅                             | ✅                                  | ✅                                  | ✅                                                          | ✅ form (400 API pe câmp + notificare + `loading`)                               | —                       | ✅ capturi (+ formular) | ✅              | ✅     | ✅     | ✅      |
+| `/proprietari/:id` M1           | ✅                             | ✅                                  | —                                   | ✅                                                          | ✅ scen                                                                          | ✅ form (dezactivare)   | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/animale` M2                   | ✅                             | ✅                                  | ✅                                  | ✅                                                          | ✅ form                                                                          | —                       | ✅ capturi (+ formular) | ✅              | ✅     | ✅     | ✅      |
+| `/animale/:id` R1               | ✅                             | ✅                                  | —                                   | ✅                                                          | —                                                                                | —                       | ✅ capturi (+ PDF)      | ✅              | ✅     | ✅     | ✅      |
+| `/vaccinari` M8                 | ✅                             | ✅                                  | ✅                                  | ✅                                                          | ✅ form                                                                          | —                       | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/facturi` M9                   | ✅                             | ✅                                  | ✅                                  | ✅                                                          | ✅ scen (emitere, plată)                                                         | —                       | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/facturi/:id` M9               | ✅                             | ✅                                  | —                                   | ✅                                                          | ✅ form (motiv obligatoriu)                                                      | ✅ form, scen (anulare) | ✅ capturi (+ PDF)      | ✅              | ✅     | ✅     | ✅      |
+| `/medici` M3                    | ✅                             | ✅                                  | ✅                                  | ✅                                                          | ✅ form                                                                          | —                       | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/servicii` M4                  | ✅                             | ✅                                  | ✅                                  | ✅                                                          | ✅ form                                                                          | —                       | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/medicamente` M5               | ✅                             | ✅                                  | ✅                                  | ✅                                                          | ✅ form                                                                          | —                       | ✅ capturi (+ formular) | ✅              | ✅     | ✅     | ✅      |
+| `/rapoarte/rapeluri` R2         | ✅                             | ✅                                  | ✅                                  | ✅                                                          | —                                                                                | —                       | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/rapoarte/incasari` R3         | ✅                             | ✅                                  | ✅                                  | ✅ (doar admin)                                             | —                                                                                | —                       | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/rapoarte/ocupare` R4          | ✅                             | ✅                                  | — (fără combinație de filtre goală) | ✅ (doar admin)                                             | —                                                                                | —                       | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/rapoarte/stoc` R5             | ✅                             | ✅                                  | ○ (F8)                              | ✅                                                          | —                                                                                | —                       | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/rapoarte/specii` R6           | ✅                             | ✅                                  | ✅                                  | ✅ (admin, medic)                                           | —                                                                                | —                       | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/administrare/utilizatori` M10 | ✅                             | ✅                                  | ✅                                  | ✅ (doar admin)                                             | ✅ form                                                                          | —                       | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/administrare/specii` M10      | ✅                             | ✅                                  | ✅                                  | ✅ (doar admin)                                             | ✅ form (409 real + notificări)                                                  | ✅ form (ștergere)      | ✅ capturi              | ✅              | ✅     | ✅     | ✅      |
+| `/profil`                       | ✅                             | — (fără cereri de listă)            | —                                   | —                                                           | —                                                                                | —                       | ✅ (rute)               | ✅              | ✅     | ✅     | ✅      |
+
+Lățimile: la 768 și 1280 px nici pagina, nici tabelele nu derulează orizontal
+(verificat automat, pentru toate cele 22 de rute autentificate × 3 roluri);
+la 375 px pagina nu derulează, iar tabelele largi derulează doar în containerul
+lor. La 1440 px și 1920 px, M7 a fost verificat separat (cuvintele din
+coloana Doză nu se mai rup; DECIZII.md).
+
+### Rebifarea criteriilor „Gata când” (2026-12-07, după migrarea la Node 24 / pnpm 12)
+
+| Fază | Criteriu                                                                                                                        | Dovada de azi                                                                                                                                                                                        |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F0   | `pnpm install && pnpm db:up && pnpm dev` pornește ambele aplicații; lint, typecheck, build trec                                 | `pnpm dev` rulează (web :5173, API :3000) și a servit `test:ui` 161/161; porțile fără cache → exit 0                                                                                                 |
+| F1   | `pnpm db:reset` pe bază goală; SEED §9 în intervale; `v_rapeluri` are rânduri                                                   | reset 20:06 → toate valorile în intervale; `v_rapeluri` 74 + 43 de rânduri; pe Docker, seed pe bază goală la pornire                                                                                 |
+| F2   | conturile demo intră și văd meniul rolului; ruta interzisă → 403 în API și „Acces interzis” în UI; BR-61–BR-64                  | rute 66/66 (3 roluri); medic pe R3 → 403 prin nginx; testele BR-61–BR-64 în cele 624 ale API-ului                                                                                                    |
+| F3   | M3, M4, M5, M10 cap-coadă, cu validări, căutare, filtre, paginare, dezactivare                                                  | rev (stare goală, filtre în URL, butoane pe roluri) + form (validare, 409 real, ștergere cu confirmare) pe toate patru                                                                               |
+| F4   | proprietar cu două animale, editare, căutare după telefon, dezactivare cu BR-05                                                 | prin API la 20:23 (tabelul de verificare) + scenariul, pasul 2 prin UI + form (confirmarea dezactivării)                                                                                             |
+| F5   | testele 8.1 pentru programări trec; suprapunerea și ora din afara programului refuzate cu mesaje clare                          | testele unitare BR-10–BR-16 trec; 409 la suprapunere afișat în UI (scenariu, pasul 3); în afara programului → 400 cu mesajul din brief; formularul oferă doar intervale din program                  |
+| F6   | programare → consultație → linii → închidere; stocul scade și revine; testele BR-2x și BR-3x                                    | scenariul, pașii 4, 6, 7 și 9 (redeschidere) prin UI; testele BR-2x / BR-3x în cele 624                                                                                                              |
+| F7   | M1–M10 cap-coadă și scenariul 9.3 pașii 1–7                                                                                     | rute 66/66, revizie 87/87, scenariul 8/8 (dev și Docker)                                                                                                                                             |
+| F8   | fiecare raport are date corecte pe seed, cu filtre, grafice și export                                                           | comparația SQL 226 / 0; capturile R1–R6; filtre și grafice în scenariu, pasul 8; exportul PDF al fișei în scenariu; exportul CSV în testele web (`csv.spec.ts`, `rapoarte.spec.tsx`, între cele 296) |
+| F9   | `docker compose up --build` pe o mașină curată pornește aplicația cu date demo; scenariul 9.3 complet merge; toate testele trec | copie curată, inclusiv `--no-cache` → `healthy`, seed, la http://localhost:8080 scenariul 8/8 și rute 66/66 (74/74); toate suitele de mai sus trec                                                   |
+
+### Probleme rămase
+
+- La 1200 px (lățime necerută de brief, între 768 și 1280), tabelele din
+  `/facturi` și R4 derulează în containerul lor cu 35 px, respectiv 80 px;
+  pagina nu derulează. Nu am schimbat aspectul pentru o lățime care nu e în
+  criteriile UI.md §7; la 1280 px și la 768 px nu există derulare.
+- Varianta scenariului „azi, fără scurtcircuit” n-a rulat în această sesiune,
+  pentru că toate rulările au fost după ora 17:00 (vezi mai sus).
