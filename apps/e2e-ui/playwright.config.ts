@@ -22,7 +22,7 @@ export default defineConfig({
   projects: [
     { name: 'scenariu', testMatch: /scenario\.spec\.ts/ },
     { name: 'rute', testMatch: /routes\.spec\.ts/, dependencies: ['scenariu'] },
-    { name: 'revizie', testMatch: /review\.spec\.ts/ },
+    { name: 'revizie', testMatch: /(review|forms)\.spec\.ts/ },
     { name: 'capturi', testMatch: /screenshots\.spec\.ts/ },
   ],
 });
