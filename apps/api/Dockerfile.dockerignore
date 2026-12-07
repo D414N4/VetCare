@@ -1,0 +1,17 @@
+# Contextul de build este rădăcina monorepo-ului (vezi docker-compose.yml).
+.git
+**/node_modules
+**/dist
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+.docker-data
+.tmp
+.pnpm-store
+apps/e2e-ui/test-results
+apps/e2e-ui/playwright-report
+docs
+**/.DS_Store

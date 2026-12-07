@@ -663,3 +663,67 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
 - Motiv: cererea explicită a utilizatorului; o versiune greșită de pnpm
   eșuează în loc să descarce altă versiune în afara proiectului, iar
   protecția față de pachetele abia publicate rămâne activă.
+
+## 2026-12-07 — F9 — Imaginile Docker
+
+- Context: BRIEF §3.6 cere Dockerfile-uri multi-stage cu `turbo prune`, fără
+  versiuni de imagine; proiectul rulează pe Node 24.22.2 și pnpm 12.18.0
+  (BRIEF §2, actualizat la F8).
+- Decizie: imaginile pornesc de la `node:24.22.2-alpine`, instalează în
+  imagine `pnpm@12.18.0` și `turbo@2.11.10` (versiunile din lockfile) și
+  folosesc `nginx:1.28.0-alpine` pentru web. Imaginea API se obține cu
+  `pnpm --filter api deploy --prod --legacy` (doar dependențele de producție,
+  inclusiv `@vetcare/shared` construit), plus `dist/`; rulează ca utilizatorul
+  `node`. `turbo prune` nu copiază `tsconfig.base.json`, care se adaugă
+  explicit în etapa de build.
+- Motiv: versiuni fixate exact, reproductibile, aceleași ca în dezvoltare;
+  `pnpm deploy` este mecanismul pnpm pentru `node_modules` de producție
+  într-un workspace.
+
+## 2026-12-07 — F9 — `.dockerignore` per aplicație
+
+- Context: contextul de build al ambelor imagini este rădăcina monorepo-ului
+  (necesar pentru `turbo prune`), iar Docker citește un `.dockerignore` doar
+  din rădăcina contextului.
+- Decizie: fișierele se numesc `apps/api/Dockerfile.dockerignore` și
+  `apps/web/Dockerfile.dockerignore` (convenția BuildKit pentru un ignore
+  specific Dockerfile-ului); exclud `.git`, `node_modules`, `dist`, `.env`,
+  `.docker-data`, `.tmp`, `.pnpm-store`, `docs`.
+- Motiv: un `.dockerignore` simplu în `apps/<app>/` ar fi ignorat de Docker.
+
+## 2026-12-07 — F9 — Variabile pentru Compose
+
+- Context: API-ul asculta doar pe `127.0.0.1`, inaccesibil din containerul
+  nginx; Compose avea porturile și directorul de date fixe, iar testul pe o
+  copie curată trebuie să ruleze lângă baza de dezvoltare.
+- Decizie: variabila opțională `HOST` (implicit `127.0.0.1`, `0.0.0.0` în
+  imagine); în Compose, `DB_PORT`, `API_PORT`, `WEB_PORT` și `DB_DATA_DIR`
+  cu valorile implicite 5432 / 3000 / 8080 / `./.docker-data/postgres`.
+  `JWT_SECRET` are în Compose implicit valoarea demonstrativă din
+  `.env.example` (aceeași ca în BRIEF §3.5), suprascrisă dintr-un `.env` la
+  rădăcină; `.env.example` de la rădăcină listează variabilele. Porturile
+  `db` și `api` se publică doar pe `127.0.0.1`; aplicația se folosește prin
+  nginx pe 8080.
+- Motiv: `docker compose up --build` trebuie să meargă pe o mașină curată
+  fără configurare; valorile implicite nu ies din mașina locală, iar orice
+  instalare reală își setează propriul secret.
+
+## 2026-12-07 — F9 — Pagina „În lucru” și marcajele de fază
+
+- Context: `navigation.ts` păstra numărul fazei pentru fiecare intrare
+  (tabloul de bord marcat F9, deși e livrat din F7), folosit doar de pagina
+  provizorie „În lucru”.
+- Decizie: marcajele și `InProgressPage` au fost eliminate; `src/pages.ts`
+  asociază fiecare rută din meniu cu pagina ei, iar un test verifică
+  corespondența completă.
+- Motiv: toate paginile sunt implementate; marcajele nu mai aveau rol
+  funcțional.
+
+## 2026-12-07 — F9 — Numele DTO-ului pentru serviciile prestate
+
+- Context: Swagger avertiza la pornire „Duplicate DTO detected:
+  UpdateServiciuDto” (DTO-ul din nomenclatorul de servicii și cel pentru
+  liniile consultației aveau același nume).
+- Decizie: DTO-ul din consultații se numește `UpdateServiciuPrestatDto`.
+- Motiv: schema OpenAPI nu mai amestecă cele două contracte; contractul HTTP
+  rămâne neschimbat.

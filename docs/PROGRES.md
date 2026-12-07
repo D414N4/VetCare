@@ -577,3 +577,53 @@ Verificare (Node 24.22.2, pnpm 12.18.0):
   459.377,10 lei din 1.900 de facturi, ca înainte; PDF-ul fișei → 200
   `application/pdf`; în browser `/`, `/programari`, `/animale/1`, R3 și R6
   se încarcă fără erori de consolă.
+
+## F9 — Tablou de bord, finisare, testare, Docker
+
+Status: **în lucru**
+
+Pornire: auditul din 2026-12-07 (F0–F8 complete, F9 parțială). Tabloul de
+bord pe roluri (adus în F7), testele e2e din §8.2 și testele frontend din
+§8.3 existau deja.
+
+### 1. Distribuția Docker
+
+- [ ] `apps/api/Dockerfile` multi-stage (`turbo prune api --docker`, `pnpm install --frozen-lockfile`, `turbo run build --filter=api`); imaginea finală: `dist/`, `node_modules` de producție, `package.json`; Node 24 și pnpm 12 fixate exact.
+- [ ] `apps/web/Dockerfile` multi-stage, imagine finală nginx.
+- [ ] `docker/nginx.conf`: `try_files $uri /index.html`, proxy `/api/` → `http://api:3000/api/`, antetele `Host` / `X-Forwarded-*`, limite pentru PDF-uri.
+- [ ] Serviciile `api` (migrări, `SEED_ON_START` doar pe baza goală, healthcheck `/api/health`) și `web` (8080, după `api` sănătos) în `docker-compose.yml`.
+- [ ] `.dockerignore` pentru fiecare aplicație; variabile cu valori implicite sigure.
+- [ ] Test pe copie curată (`.tmp/clean-clone`, proiectul `vetcare-clean`): containere `healthy`, aplicația la :8080, login pe toate rolurile, liste și rapoarte cu seed, PDF prin nginx; curățare.
+
+### 2. Teste de acceptanță prin browser (Playwright)
+
+- [ ] Pachet `apps/e2e-ui` cu Playwright, `pnpm test:ui` (Docker :8080 sau dev :5173).
+- [ ] Scenariul §9.3 pașii 1–9 prin interfață (cu scurtcircuitul documentat pentru pasul 3 în afara programului).
+- [ ] Test de fum pe toate rutele din UI.md §3.6, pentru fiecare rol: încărcare, fără erori de consolă, fără 5xx, „Acces interzis” pe rutele interzise.
+
+### 3. Revizia UI (UI.md §7, fiecare pagină)
+
+- [ ] Schelet, stare goală, eroare cu „Reîncearcă”.
+- [ ] Butoane de scriere pe roluri; validări, notificări, `loading`, confirmări.
+- [ ] Filtre și paginare în URL.
+- [ ] Temele luminoasă și întunecată; 375 / 768 / 1280 px, fără derulare orizontală a paginii la 768 și 1280 px (automatizat).
+- [ ] Tabelul pagină × criteriu completat mai jos.
+
+### 4. Probleme cunoscute
+
+- [ ] Avertismentul Swagger „Duplicate DTO detected: UpdateServiciuDto” eliminat.
+- [ ] R2 și R5 fără derulare orizontală la 1280 px.
+- [ ] Marcajul de fază al tabloului de bord din `navigation.ts`.
+- [ ] Tag-ul `faza-F8` (anterior migrării Node 24 / pnpm 12) — notă despre verificări.
+- [ ] Comparația SQL a rapoartelor cu RAPOARTE.md refăcută.
+
+### 5. Capturi de ecran
+
+- [ ] `docs/capturi/` (1440×900, `deviceScaleFactor: 2`, temă luminoasă) și `docs/capturi/README.md`.
+
+### 6. Finalizare
+
+- [ ] README complet.
+- [ ] Verificarea finală: porți, `pnpm test:e2e`, `pnpm test:ui`, `pnpm db:reset` + SEED §9, Docker pe copie curată, API fără avertismente.
+- [ ] Criteriile „Gata când” F0–F9 rebifate pe baza verificărilor finale.
+- [ ] Commit final, tag-urile `faza-F9` și `v1.0`.

@@ -19,7 +19,7 @@ async function bootstrap() {
     new DocumentBuilder().setTitle('VetCare API').setVersion('1.0').addBearerAuth().build(),
   );
   SwaggerModule.setup('api/docs', app, document);
-  await app.listen(config.get<number>('PORT', 3000), '127.0.0.1');
+  await app.listen(config.get<number>('PORT', 3000), config.get<string>('HOST', '127.0.0.1'));
 }
 
 void bootstrap().catch((error: unknown) => {
