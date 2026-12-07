@@ -207,6 +207,7 @@ export function ClinicalLines({ dto, locked }: { dto: ConsultatieDto; locked: bo
           )}
           {editable && (
             <form
+              noValidate
               onSubmit={form.onSubmit(async (values) => {
                 try {
                   await mutation.mutateAsync({

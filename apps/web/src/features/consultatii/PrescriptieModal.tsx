@@ -131,6 +131,7 @@ export function PrescriptieModal({
         closeOnClickOutside={!mutation.isPending}
       >
         <form
+          noValidate
           onSubmit={form.onSubmit(async (values) => {
             try {
               await mutation.mutateAsync({

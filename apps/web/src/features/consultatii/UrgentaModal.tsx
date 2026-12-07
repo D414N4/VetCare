@@ -41,6 +41,7 @@ export function UrgentaModal({ animal, onClose }: { animal?: AnimalDto; onClose:
         closeOnClickOutside={!mutation.isPending}
       >
         <form
+          noValidate
           onSubmit={form.onSubmit(async (values) => {
             if (!values.animalId || !utilizator) return;
             try {

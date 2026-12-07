@@ -130,6 +130,7 @@ export function VaccinareExternaFormModal({
         closeOnClickOutside={!mutation.isPending}
       >
         <form
+          noValidate
           onSubmit={form.onSubmit(async (values) => {
             try {
               await mutation.mutateAsync({
@@ -240,6 +241,7 @@ export function VaccinareEditModal({
           <ErrorState error={consultation.error} onRetry={() => void consultation.refetch()} />
         ) : (
           <form
+            noValidate
             onSubmit={form.onSubmit(async (values) => {
               if (!allowed) return;
               try {

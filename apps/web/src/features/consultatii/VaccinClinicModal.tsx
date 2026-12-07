@@ -47,6 +47,7 @@ export function VaccinClinicModal({
         closeOnClickOutside={!mutation.isPending}
       >
         <form
+          noValidate
           onSubmit={form.onSubmit(async (values) => {
             try {
               const result = await mutation.mutateAsync({
