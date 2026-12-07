@@ -102,8 +102,10 @@ async function pickDate(page: Page, day: string): Promise<void> {
     timeZone: 'UTC',
   }).format(new Date(`${day}T12:00:00Z`));
   await page.getByRole('dialog').getByRole('button', { name: 'Data' }).click();
+  const next = page.locator('button[data-direction="next"]');
+  await expect(next).toBeVisible();
   const target = page.locator(`button[aria-label="${label}" i]:not([data-outside])`);
-  if (!(await target.isVisible())) await page.locator('button[data-direction="next"]').click();
+  if (!(await target.isVisible())) await next.click();
   await target.click();
 }
 
