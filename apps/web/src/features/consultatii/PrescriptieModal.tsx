@@ -179,11 +179,7 @@ export function PrescriptieModal({
                   label="Cantitate"
                   required
                   min={0.01}
-                  max={
-                    form.values.eliberat && medication
-                      ? Math.min(1000, medication.stocCurent)
-                      : 1000
-                  }
+                  max={1000}
                   decimalScale={2}
                   decimalSeparator=","
                   allowNegative={false}

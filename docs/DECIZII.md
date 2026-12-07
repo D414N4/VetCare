@@ -763,3 +763,39 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
   Pachetul nu are script `test`, deci `pnpm test` rămâne suita unitară.
 - Motiv: Playwright e standardul pentru teste în browser, rulează local fără
   instalări globale și verifică consola, răspunsurile 5xx și dispunerea.
+
+## 2026-12-07 — F9 — Scenariul §9.3 în afara programului clinicii
+
+- Context: pasul 3 cere o programare „azi” la primul interval liber; în afara
+  programului (L–V, 09:00–17:00, ora României) sau în weekend nu există
+  intervale libere azi, iar regulile BR-10/BR-11 nu se modifică.
+- Decizie: `apps/e2e-ui/tests/scenario.spec.ts` cere intervalele libere de
+  azi pentru Dr. Ana Popescu. Dacă există, programarea se face prin interfață
+  la primul interval („azi, prin interfață”). Dacă nu, testul inserează
+  direct în baza de date (`UI_DATABASE_URL`, implicit baza de dezvoltare) o
+  programare `programata` azi, la ultimul interval de 30 de minute deja
+  trecut în care medicul e liber („scurtcircuit în afara programului”). Doar
+  crearea programării se scurtcircuitează; pașii 4–9 rulează prin interfață.
+  Refuzul suprapunerii se verifică mereu prin interfață: formularul arată
+  doar intervale libere, așa că testul alege un interval (azi, respectiv în
+  următoarea zi lucrătoare), un alt animal îl ocupă prin API înainte de
+  „Salvează”, iar formularul afișează 409 „Medicul are deja o programare în
+  intervalul ales.”; programarea de test se anulează apoi. Pasul 7 se face
+  înainte de închiderea consultației (decizia din F7). Varianta și ora
+  rulării se scriu în `.tmp/e2e-ui/scenariu-ultima-rulare.json`. Scenariul
+  cere date de seed proaspete (`pnpm db:reset`), altfel se oprește cu mesaj
+  clar (microcipul lui Tigrișor există deja).
+- Motiv: nu falsifică ora serverului și nu slăbește regulile de business;
+  scenariul rămâne reproductibil la orice oră.
+
+## 2026-12-07 — F9 — Cantitatea prescripției peste stoc
+
+- Context: câmpul „Cantitate” din „Adaugă prescripție” avea maximul egal cu
+  stocul; Mantine readuce valoarea la maxim la ieșirea din câmp, deci o
+  cantitate peste stoc devenea în tăcere „tot stocul”, iar mesajul „Stoc
+  insuficient…” cerut de §9.3 pasul 7 nu apărea niciodată.
+- Decizie: maximul câmpului rămâne doar limita API (1000); depășirea stocului
+  este raportată de validarea existentă cu mesajul „Stoc insuficient pentru
+  …: disponibil …” (și de API cu 409, dacă stocul se schimbă între timp).
+- Motiv: utilizatorul vede de ce cererea nu e posibilă în loc să elibereze
+  din greșeală tot stocul (BR-29). Corectură în codul fazei F7.
