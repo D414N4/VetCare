@@ -27,7 +27,6 @@ export const navigation = [
     path: '/',
     icon: IconLayoutDashboard,
     roles: all,
-    phase: 9,
   },
   {
     group: 'Activitate',
@@ -35,7 +34,6 @@ export const navigation = [
     path: '/programari',
     icon: IconCalendar,
     roles: all,
-    phase: 5,
   },
   {
     group: 'Activitate',
@@ -43,7 +41,6 @@ export const navigation = [
     path: '/consultatii',
     icon: IconStethoscope,
     roles: all,
-    phase: 6,
   },
   {
     group: 'Activitate',
@@ -51,7 +48,6 @@ export const navigation = [
     path: '/facturi',
     icon: IconReceipt,
     roles: all,
-    phase: 7,
   },
   {
     group: 'Evidență',
@@ -59,16 +55,14 @@ export const navigation = [
     path: '/proprietari',
     icon: IconUsers,
     roles: all,
-    phase: 4,
   },
-  { group: 'Evidență', label: 'Animale', path: '/animale', icon: IconPaw, roles: all, phase: 4 },
+  { group: 'Evidență', label: 'Animale', path: '/animale', icon: IconPaw, roles: all },
   {
     group: 'Evidență',
     label: 'Vaccinări',
     path: '/vaccinari',
     icon: IconVaccine,
     roles: all,
-    phase: 6,
   },
   {
     group: 'Nomenclatoare',
@@ -76,7 +70,6 @@ export const navigation = [
     path: '/medici',
     icon: IconUserHeart,
     roles: all,
-    phase: 3,
   },
   {
     group: 'Nomenclatoare',
@@ -84,7 +77,6 @@ export const navigation = [
     path: '/servicii',
     icon: IconListDetails,
     roles: all,
-    phase: 3,
   },
   {
     group: 'Nomenclatoare',
@@ -92,7 +84,6 @@ export const navigation = [
     path: '/medicamente',
     icon: IconPill,
     roles: all,
-    phase: 3,
   },
   {
     group: 'Rapoarte',
@@ -100,7 +91,6 @@ export const navigation = [
     path: '/rapoarte/rapeluri',
     icon: IconBellRinging,
     roles: all,
-    phase: 8,
   },
   {
     group: 'Rapoarte',
@@ -108,7 +98,6 @@ export const navigation = [
     path: '/rapoarte/incasari',
     icon: IconChartBar,
     roles: ['admin'] as Rol[],
-    phase: 8,
   },
   {
     group: 'Rapoarte',
@@ -116,7 +105,6 @@ export const navigation = [
     path: '/rapoarte/ocupare',
     icon: IconClockHour4,
     roles: ['admin'] as Rol[],
-    phase: 8,
   },
   {
     group: 'Rapoarte',
@@ -124,7 +112,6 @@ export const navigation = [
     path: '/rapoarte/stoc',
     icon: IconPackage,
     roles: all,
-    phase: 8,
   },
   {
     group: 'Rapoarte',
@@ -132,7 +119,6 @@ export const navigation = [
     path: '/rapoarte/specii',
     icon: IconChartPie,
     roles: ['admin', 'medic'] as Rol[],
-    phase: 8,
   },
   {
     group: 'Administrare',
@@ -140,7 +126,6 @@ export const navigation = [
     path: '/administrare/utilizatori',
     icon: IconShieldLock,
     roles: ['admin'] as Rol[],
-    phase: 2,
   },
   {
     group: 'Administrare',
@@ -148,6 +133,5 @@ export const navigation = [
     path: '/administrare/specii',
     icon: IconCategory,
     roles: ['admin'] as Rol[],
-    phase: 3,
   },
 ];

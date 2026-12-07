@@ -4,6 +4,7 @@ import { RequireAuth } from './auth/RequireAuth';
 import { RequireRole } from './auth/RequireRole';
 import { AppLayout } from './components/AppLayout';
 import { navigation } from './components/navigation';
+import { pages } from './pages';
 import { RouteErrorPage } from './features/system/RouteErrorPage';
 
 const fallback = () => (
@@ -11,25 +12,6 @@ const fallback = () => (
     <Loader aria-label="Se încarcă" />
   </Center>
 );
-const inProgress = () => import('./features/system/InProgressPage');
-const catalogPages: Record<string, typeof inProgress> = {
-  '/': () => import('./features/dashboard/DashboardPage'),
-  '/programari': () => import('./features/programari/ProgramariPage'),
-  '/consultatii': () => import('./features/consultatii/ConsultatiiPage'),
-  '/vaccinari': () => import('./features/vaccinari/VaccinariPage'),
-  '/proprietari': () => import('./features/proprietari/ProprietariPage'),
-  '/animale': () => import('./features/animale/AnimalePage'),
-  '/medici': () => import('./features/medici/MediciPage'),
-  '/servicii': () => import('./features/servicii/ServiciiPage'),
-  '/medicamente': () => import('./features/medicamente/MedicamentePage'),
-  '/facturi': () => import('./features/facturi/FacturiPage'),
-  '/administrare/specii': () => import('./features/administrare/SpeciiPage'),
-  '/rapoarte/rapeluri': () => import('./features/rapoarte/RapeluriPage'),
-  '/rapoarte/incasari': () => import('./features/rapoarte/IncasariPage'),
-  '/rapoarte/ocupare': () => import('./features/rapoarte/OcuparePage'),
-  '/rapoarte/stoc': () => import('./features/rapoarte/StocPage'),
-  '/rapoarte/specii': () => import('./features/rapoarte/StatisticiSpeciiPage'),
-};
 
 export const router = createBrowserRouter([
   {
@@ -51,10 +33,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 path: item.path,
-                lazy:
-                  item.path === '/administrare/utilizatori'
-                    ? () => import('./features/administrare/UtilizatoriPage')
-                    : (catalogPages[item.path] ?? inProgress),
+                lazy: pages[item.path],
               },
             ],
           })),

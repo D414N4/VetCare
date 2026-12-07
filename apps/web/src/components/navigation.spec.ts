@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { pages } from '../pages';
 import { navigation } from './navigation';
 
 describe('Meniul pe roluri', () => {
+  it('are o pagină implementată pentru fiecare intrare din meniu', () => {
+    expect(navigation.map((item) => item.path).sort()).toEqual(Object.keys(pages).sort());
+  });
   it('oferă administratorului toate intrările și păstrează grupurile specificate', () => {
     expect(navigation.every((item) => item.roles.includes('admin'))).toBe(true);
     expect([...new Set(navigation.map((item) => item.group))]).toEqual([
