@@ -178,12 +178,14 @@ function InvoicesTab({
               {
                 key: 'dataEmiterii',
                 header: 'Data emiterii',
+                hiddenBelow: 'md',
                 sortable: true,
                 render: (row) => <DateText value={row.dataEmiterii} format="datetime" />,
               },
               {
                 key: 'proprietar',
                 header: 'Proprietar',
+                hiddenBelow: 'md',
                 render: (row) => (
                   <Anchor component={Link} to={`/proprietari/${row.proprietar.id}`}>
                     {ownerName(row.proprietar)}
@@ -193,13 +195,19 @@ function InvoicesTab({
               {
                 key: 'animal',
                 header: 'Animal',
+                hiddenBelow: 'lg',
                 render: (row) => (
                   <Anchor component={Link} to={`/animale/${row.animal.id}`}>
                     {row.animal.nume}
                   </Anchor>
                 ),
               },
-              { key: 'medic', header: 'Medic', render: (row) => formatMedic(row.medic) },
+              {
+                key: 'medic',
+                header: 'Medic',
+                hiddenBelow: 'lg',
+                render: (row) => formatMedic(row.medic),
+              },
               {
                 key: 'total',
                 header: 'Total',
@@ -215,11 +223,13 @@ function InvoicesTab({
               {
                 key: 'metodaPlata',
                 header: 'Metodă',
+                hiddenBelow: 'lg',
                 render: (row) => (row.metodaPlata ? METODA_PLATA_LABELS[row.metodaPlata] : '—'),
               },
               {
                 key: 'dataPlatii',
                 header: 'Data plății',
+                hiddenBelow: 'lg',
                 render: (row) => <DateText value={row.dataPlatii} format="datetime" />,
               },
             ]}

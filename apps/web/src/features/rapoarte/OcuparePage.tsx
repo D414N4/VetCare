@@ -1,7 +1,14 @@
 import { Card, Group, MultiSelect, Progress, SimpleGrid, Stack, Table, Text } from '@mantine/core';
 import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis } from 'recharts';
 import type { OcupareDto } from '@vetcare/shared';
-import { ChartCard, EmptyState, ErrorState, ExportCsvButton, PageHeader } from '../../components';
+import {
+  ChartCard,
+  compactClass,
+  EmptyState,
+  ErrorState,
+  ExportCsvButton,
+  PageHeader,
+} from '../../components';
 import type { CsvColumn } from '../../utils/csv';
 import { dayjs } from '../../utils/dates';
 import { formatCount, formatNumber } from '../../utils/format';
@@ -125,19 +132,31 @@ function MedicCard({ medic }: { medic: MedicOcupare }) {
 
 function OcupareTable({ rows }: { rows: MedicOcupare[] }) {
   return (
-    <Table.ScrollContainer minWidth={1000}>
+    <Table.ScrollContainer minWidth={900}>
       <Table highlightOnHover>
         <Table.Thead>
           <Table.Tr>
             <Table.Th>Medic</Table.Th>
             <Table.Th ta="right">Programări</Table.Th>
-            <Table.Th ta="right">Efectuate</Table.Th>
-            <Table.Th ta="right">Programate</Table.Th>
-            <Table.Th ta="right">Anulate</Table.Th>
-            <Table.Th ta="right">Neprezentări</Table.Th>
-            <Table.Th ta="right">Minute ocupate</Table.Th>
+            <Table.Th ta="right" className={compactClass('md')}>
+              Efectuate
+            </Table.Th>
+            <Table.Th ta="right" className={compactClass('lg')}>
+              Programate
+            </Table.Th>
+            <Table.Th ta="right" className={compactClass('lg')}>
+              Anulate
+            </Table.Th>
+            <Table.Th ta="right" className={compactClass('lg')}>
+              Neprezentări
+            </Table.Th>
+            <Table.Th ta="right" className={compactClass('lg')}>
+              Minute ocupate
+            </Table.Th>
             <Table.Th ta="right">Rata anulărilor</Table.Th>
-            <Table.Th ta="right">Rata neprezentărilor</Table.Th>
+            <Table.Th ta="right" className={compactClass('md')}>
+              Rata neprezentărilor
+            </Table.Th>
             <Table.Th ta="right">Grad de ocupare</Table.Th>
           </Table.Tr>
         </Table.Thead>
@@ -146,13 +165,25 @@ function OcupareTable({ rows }: { rows: MedicOcupare[] }) {
             <Table.Tr key={row.medicId}>
               <Table.Td style={{ whiteSpace: 'nowrap' }}>{row.medic}</Table.Td>
               <Table.Td ta="right">{formatNumber(row.total, 0)}</Table.Td>
-              <Table.Td ta="right">{formatNumber(row.efectuate, 0)}</Table.Td>
-              <Table.Td ta="right">{formatNumber(row.programate, 0)}</Table.Td>
-              <Table.Td ta="right">{formatNumber(row.anulate, 0)}</Table.Td>
-              <Table.Td ta="right">{formatNumber(row.neprezentari, 0)}</Table.Td>
-              <Table.Td ta="right">{formatNumber(row.minuteOcupate, 0)}</Table.Td>
+              <Table.Td ta="right" className={compactClass('md')}>
+                {formatNumber(row.efectuate, 0)}
+              </Table.Td>
+              <Table.Td ta="right" className={compactClass('lg')}>
+                {formatNumber(row.programate, 0)}
+              </Table.Td>
+              <Table.Td ta="right" className={compactClass('lg')}>
+                {formatNumber(row.anulate, 0)}
+              </Table.Td>
+              <Table.Td ta="right" className={compactClass('lg')}>
+                {formatNumber(row.neprezentari, 0)}
+              </Table.Td>
+              <Table.Td ta="right" className={compactClass('lg')}>
+                {formatNumber(row.minuteOcupate, 0)}
+              </Table.Td>
               <Table.Td ta="right">{formatPct(row.rataAnularePct)}</Table.Td>
-              <Table.Td ta="right">{formatPct(row.rataNeprezentarePct)}</Table.Td>
+              <Table.Td ta="right" className={compactClass('md')}>
+                {formatPct(row.rataNeprezentarePct)}
+              </Table.Td>
               <Table.Td ta="right">
                 <Text span fw={600} c={occupancyColor(row.gradOcuparePct)}>
                   {formatPct(row.gradOcuparePct)}

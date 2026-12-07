@@ -24,6 +24,7 @@ import { Link } from 'react-router';
 import type { ConsultatieListItemDto, ProgramareDto } from '@vetcare/shared';
 import { useAuth } from '../../auth/useAuth';
 import {
+  compactClass,
   ChartCard,
   EmptyState,
   ErrorState,
@@ -63,8 +64,8 @@ function TodayAppointments({
           <Table.Tr>
             <Table.Th>Ora</Table.Th>
             <Table.Th>Animal</Table.Th>
-            <Table.Th>Proprietar</Table.Th>
-            <Table.Th>Medic</Table.Th>
+            <Table.Th className={compactClass('md')}>Proprietar</Table.Th>
+            <Table.Th className={compactClass('md')}>Medic</Table.Th>
             <Table.Th>Motiv</Table.Th>
             <Table.Th>Status</Table.Th>
           </Table.Tr>
@@ -74,8 +75,8 @@ function TodayAppointments({
             <Table.Tr key={row.id} style={{ cursor: 'pointer' }} onClick={() => onOpen(row.id)}>
               <Table.Td>{formatTime(row.dataOra)}</Table.Td>
               <Table.Td>{row.animal.nume}</Table.Td>
-              <Table.Td>{ownerName(row.proprietar)}</Table.Td>
-              <Table.Td>{formatMedic(row.medic)}</Table.Td>
+              <Table.Td className={compactClass('md')}>{ownerName(row.proprietar)}</Table.Td>
+              <Table.Td className={compactClass('md')}>{formatMedic(row.medic)}</Table.Td>
               <Table.Td>{row.motiv}</Table.Td>
               <Table.Td>
                 <StatusBadge kind="programare" value={row.status} />
@@ -97,8 +98,8 @@ function OpenConsultations({ rows }: { rows: ConsultatieListItemDto[] }) {
           <Table.Tr>
             <Table.Th>Data</Table.Th>
             <Table.Th>Animal</Table.Th>
-            <Table.Th>Proprietar</Table.Th>
-            <Table.Th>Medic</Table.Th>
+            <Table.Th className={compactClass('md')}>Proprietar</Table.Th>
+            <Table.Th className={compactClass('md')}>Medic</Table.Th>
             <Table.Th />
           </Table.Tr>
         </Table.Thead>
@@ -109,8 +110,8 @@ function OpenConsultations({ rows }: { rows: ConsultatieListItemDto[] }) {
               <Table.Td>
                 {row.animal.nume} ({row.animal.specie})
               </Table.Td>
-              <Table.Td>{ownerName(row.proprietar)}</Table.Td>
-              <Table.Td>{formatMedic(row.medic)}</Table.Td>
+              <Table.Td className={compactClass('md')}>{ownerName(row.proprietar)}</Table.Td>
+              <Table.Td className={compactClass('md')}>{formatMedic(row.medic)}</Table.Td>
               <Table.Td>
                 <Anchor component={Link} to={`/consultatii/${row.id}`}>
                   Deschide

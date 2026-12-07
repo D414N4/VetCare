@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
+  ActionIcon,
   Badge,
-  Button,
   Card,
   Group,
   SegmentedControl,
@@ -10,11 +10,13 @@ import {
   Stack,
   Table,
   Text,
+  Tooltip as MantineTooltip,
 } from '@mantine/core';
 import {
   IconAlertTriangle,
   IconAlertOctagon,
   IconBox,
+  IconPackageImport,
   IconTrendingDown,
 } from '@tabler/icons-react';
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
@@ -22,6 +24,7 @@ import { STARE_STOC_LABELS, type StareStoc, type StocRaportDto } from '@vetcare/
 import { useAuth } from '../../auth/useAuth';
 import {
   ChartCard,
+  compactClass,
   EmptyState,
   ErrorState,
   ExportCsvButton,
@@ -113,19 +116,31 @@ function StocTable({
 }) {
   if (rows.length === 0) return <EmptyState text="Nu există medicamente pentru filtrele alese." />;
   return (
-    <Table.ScrollContainer minWidth={1100}>
+    <Table.ScrollContainer minWidth={900}>
       <Table highlightOnHover>
         <Table.Thead>
           <Table.Tr>
             <Table.Th>Denumire</Table.Th>
             <Table.Th ta="right">Stoc curent</Table.Th>
-            <Table.Th ta="right">Stoc minim</Table.Th>
+            <Table.Th ta="right" className={compactClass('lg')}>
+              Stoc minim
+            </Table.Th>
             <Table.Th>Stare</Table.Th>
-            <Table.Th ta="right">Consum în perioadă</Table.Th>
-            <Table.Th ta="right">Consum mediu pe zi</Table.Th>
-            <Table.Th ta="right">Zile de acoperire</Table.Th>
+            <Table.Th ta="right" className={compactClass('md')}>
+              Consum în perioadă
+            </Table.Th>
+            <Table.Th ta="right" className={compactClass('lg')}>
+              Consum mediu pe zi
+            </Table.Th>
+            <Table.Th ta="right" className={compactClass('md')}>
+              Zile de acoperire
+            </Table.Th>
             <Table.Th ta="right">Necesar comandă</Table.Th>
-            {canEnter && <Table.Th className="vetcare-sticky-actions">Acțiuni</Table.Th>}
+            {canEnter && (
+              <Table.Th className="vetcare-sticky-actions" w={60}>
+                <span className="vetcare-visually-hidden">Acțiuni</span>
+              </Table.Th>
+            )}
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -146,21 +161,35 @@ function StocTable({
                 )}
               </Table.Td>
               <Table.Td ta="right">{formatQuantity(row.stocCurent, row.unitateMasura)}</Table.Td>
-              <Table.Td ta="right">{formatQuantity(row.stocMinim, row.unitateMasura)}</Table.Td>
+              <Table.Td ta="right" className={compactClass('lg')}>
+                {formatQuantity(row.stocMinim, row.unitateMasura)}
+              </Table.Td>
               <Table.Td>
                 <StatusBadge kind="stoc" value={row.stareStoc} />
               </Table.Td>
-              <Table.Td ta="right">{formatNumber(row.consumPerioada)}</Table.Td>
-              <Table.Td ta="right">{formatNumber(row.consumMediuZi)}</Table.Td>
-              <Table.Td ta="right">{formatAcoperire(row.zileAcoperire)}</Table.Td>
+              <Table.Td ta="right" className={compactClass('md')}>
+                {formatNumber(row.consumPerioada)}
+              </Table.Td>
+              <Table.Td ta="right" className={compactClass('lg')}>
+                {formatNumber(row.consumMediuZi)}
+              </Table.Td>
+              <Table.Td ta="right" className={compactClass('md')}>
+                {formatAcoperire(row.zileAcoperire)}
+              </Table.Td>
               <Table.Td ta="right">
                 {row.necesarComanda ? formatNumber(row.necesarComanda) : '—'}
               </Table.Td>
               {canEnter && (
                 <Table.Td className="vetcare-sticky-actions">
-                  <Button size="xs" variant="subtle" onClick={() => onEnter(row)}>
-                    Intrare în stoc
-                  </Button>
+                  <MantineTooltip label="Intrare în stoc">
+                    <ActionIcon
+                      variant="light"
+                      aria-label={`Intrare în stoc: ${row.denumire}`}
+                      onClick={() => onEnter(row)}
+                    >
+                      <IconPackageImport size={18} />
+                    </ActionIcon>
+                  </MantineTooltip>
                 </Table.Td>
               )}
             </Table.Tr>

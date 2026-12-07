@@ -1,7 +1,9 @@
 import {
+  ActionIcon,
   Box,
   Group,
   Pagination,
+  Popover,
   Select,
   Skeleton,
   Stack,
@@ -9,7 +11,8 @@ import {
   Text,
   UnstyledButton,
 } from '@mantine/core';
-import { IconArrowDown, IconArrowsSort, IconArrowUp } from '@tabler/icons-react';
+import { useDisclosure } from '@mantine/hooks';
+import { IconArrowDown, IconArrowsSort, IconArrowUp, IconDots } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { EmptyState } from './States';
 
@@ -20,6 +23,40 @@ export interface DataColumn<T> {
   sortable?: boolean;
   width?: number | string;
   align?: 'left' | 'center' | 'right';
+  /** Coloană secundară: ascunsă cât meniul lateral e vizibil și ecranul e mai îngust decât pragul. */
+  hiddenBelow?: CompactBreakpoint;
+}
+export type CompactBreakpoint = 'md' | 'lg';
+
+/** Clasa care ascunde o celulă pe ecranele cu meniu lateral mai înguste decât pragul. */
+export function compactClass(breakpoint?: CompactBreakpoint): string | undefined {
+  return breakpoint ? `vetcare-from-${breakpoint}` : undefined;
+}
+
+function RowActions({ children }: { children: ReactNode }) {
+  const [opened, { close, toggle }] = useDisclosure(false);
+  return (
+    <Popover
+      opened={opened}
+      onChange={(value) => !value && close()}
+      position="bottom-end"
+      shadow="md"
+      keepMounted
+      withinPortal={false}
+      floatingStrategy="fixed"
+    >
+      <Popover.Target>
+        <ActionIcon variant="subtle" color="gray" aria-label="Acțiuni" onClick={toggle}>
+          <IconDots size={18} />
+        </ActionIcon>
+      </Popover.Target>
+      <Popover.Dropdown p={4}>
+        <Stack gap={2} align="stretch" onClick={close} className="vetcare-row-actions">
+          {children}
+        </Stack>
+      </Popover.Dropdown>
+    </Popover>
+  );
 }
 export interface DataTableProps<T extends { id: number | string }> {
   columns: DataColumn<T>[];
@@ -64,6 +101,7 @@ export function DataTable<T extends { id: number | string }>({
               {columns.map((column) => (
                 <Table.Th
                   key={column.key}
+                  className={compactClass(column.hiddenBelow)}
                   w={column.width}
                   ta={column.align}
                   aria-sort={
@@ -99,7 +137,13 @@ export function DataTable<T extends { id: number | string }>({
                   )}
                 </Table.Th>
               ))}
-              {actions && <Table.Th ta="right">Acțiuni</Table.Th>}
+              {actions && (
+                <Table.Th ta="right" w={60}>
+                  <Text span size="sm" fw={700} className="vetcare-visually-hidden">
+                    Acțiuni
+                  </Text>
+                </Table.Th>
+              )}
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -107,7 +151,7 @@ export function DataTable<T extends { id: number | string }>({
               ? Array.from({ length: 5 }, (_, i) => (
                   <Table.Tr key={i}>
                     {Array.from({ length: columns.length + (actions ? 1 : 0) }, (_, j) => (
-                      <Table.Td key={j}>
+                      <Table.Td key={j} className={compactClass(columns[j]?.hiddenBelow)}>
                         <Skeleton h={24} />
                       </Table.Td>
                     ))}
@@ -120,14 +164,18 @@ export function DataTable<T extends { id: number | string }>({
                     style={onRowClick ? { cursor: 'pointer' } : undefined}
                   >
                     {columns.map((column) => (
-                      <Table.Td key={column.key} ta={column.align}>
+                      <Table.Td
+                        key={column.key}
+                        ta={column.align}
+                        className={compactClass(column.hiddenBelow)}
+                      >
                         {column.render ? column.render(row) : String(row[column.key] ?? '—')}
                       </Table.Td>
                     ))}
                     {actions && (
                       <Table.Td onClick={(event) => event.stopPropagation()}>
                         <Group justify="end" wrap="nowrap">
-                          {actions(row)}
+                          <RowActions>{actions(row)}</RowActions>
                         </Group>
                       </Table.Td>
                     )}

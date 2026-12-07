@@ -108,16 +108,19 @@ export function Component() {
               {
                 key: 'proprietar',
                 header: 'Proprietar',
+                hiddenBelow: 'md',
                 render: (row) => ownerName(row.proprietar),
               },
               {
                 key: 'medic',
                 header: 'Medic',
+                hiddenBelow: 'lg',
                 render: (row) => `Dr. ${row.medic.prenume} ${row.medic.nume}`,
               },
               {
                 key: 'diagnostic',
                 header: 'Diagnostic',
+                hiddenBelow: 'md',
                 render: (row) => (
                   <Tooltip label={row.diagnostic ?? '—'}>
                     <Text size="sm">
@@ -138,6 +141,7 @@ export function Component() {
               {
                 key: 'facturaActiva',
                 header: 'Factură',
+                hiddenBelow: 'lg',
                 render: (row) =>
                   row.facturaActiva ? (
                     <>

@@ -45,6 +45,7 @@ export function Component() {
     {
       key: 'email',
       header: 'Email',
+      hiddenBelow: 'lg',
       render: (row) =>
         row.email ? <Anchor href={`mailto:${row.email}`}>{row.email}</Anchor> : '—',
     },
@@ -57,6 +58,7 @@ export function Component() {
     {
       key: 'creatLa',
       header: 'Adăugat la',
+      hiddenBelow: 'md',
       sortable: true,
       render: (row) => formatDate(row.creatLa),
     },
@@ -66,6 +68,7 @@ export function Component() {
           {
             key: 'activ' as const,
             header: 'Stare',
+            hiddenBelow: 'md' as const,
             render: (row: ProprietarDto) => <StatusBadge kind="activ" value={row.activ} />,
           },
         ]),

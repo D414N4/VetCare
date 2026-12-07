@@ -96,13 +96,20 @@ export function Component() {
               {
                 key: 'proprietar',
                 header: 'Proprietar',
+                hiddenBelow: 'md',
                 render: (row) => ownerName(row.proprietar),
               },
               { key: 'vaccin', header: 'Vaccin' },
-              { key: 'serieLot', header: 'Serie lot', render: (row) => row.serieLot ?? '—' },
+              {
+                key: 'serieLot',
+                header: 'Serie lot',
+                hiddenBelow: 'lg',
+                render: (row) => row.serieLot ?? '—',
+              },
               {
                 key: 'dataRapel',
                 header: 'Rapel',
+                hiddenBelow: 'md',
                 sortable: true,
                 render: (row) => (
                   <>
@@ -114,6 +121,7 @@ export function Component() {
               {
                 key: 'externa',
                 header: 'Origine',
+                hiddenBelow: 'lg',
                 render: (row) =>
                   row.externa ? (
                     'Externă'

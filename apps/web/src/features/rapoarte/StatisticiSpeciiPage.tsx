@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import type { SpeciiRaportDto } from '@vetcare/shared';
 import {
+  compactClass,
   ChartCard,
   EmptyState,
   ErrorState,
@@ -65,9 +66,13 @@ function SpeciiTable({ rows }: { rows: Specie[] }) {
             <Table.Th>Specie</Table.Th>
             <Table.Th ta="right">Pacienți activi</Table.Th>
             <Table.Th ta="right">Consultații</Table.Th>
-            <Table.Th ta="right">Pacienți consultați</Table.Th>
+            <Table.Th ta="right" className={compactClass('md')}>
+              Pacienți consultați
+            </Table.Th>
             <Table.Th ta="right">Venit</Table.Th>
-            <Table.Th ta="right">Venit mediu pe consultație</Table.Th>
+            <Table.Th ta="right" className={compactClass('md')}>
+              Venit mediu pe consultație
+            </Table.Th>
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -76,11 +81,13 @@ function SpeciiTable({ rows }: { rows: Specie[] }) {
               <Table.Td>{row.specie}</Table.Td>
               <Table.Td ta="right">{formatNumber(row.pacientiActivi, 0)}</Table.Td>
               <Table.Td ta="right">{formatNumber(row.consultatii, 0)}</Table.Td>
-              <Table.Td ta="right">{formatNumber(row.pacientiConsultati, 0)}</Table.Td>
+              <Table.Td ta="right" className={compactClass('md')}>
+                {formatNumber(row.pacientiConsultati, 0)}
+              </Table.Td>
               <Table.Td>
                 <Money value={row.venit} />
               </Table.Td>
-              <Table.Td ta="right">
+              <Table.Td ta="right" className={compactClass('md')}>
                 {row.venitMediuConsultatie === null ? '—' : formatMoney(row.venitMediuConsultatie)}
               </Table.Td>
             </Table.Tr>

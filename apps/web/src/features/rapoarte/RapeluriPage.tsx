@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import {
+  ActionIcon,
   Anchor,
   Badge,
-  Button,
   Card,
   Group,
   SegmentedControl,
@@ -18,6 +18,7 @@ import {
   IconBellRinging,
   IconCalendarCheck,
   IconCalendarOff,
+  IconCalendarPlus,
   IconClock,
 } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -27,6 +28,7 @@ import type { AnimalDto, RapelDto } from '@vetcare/shared';
 import { useAuth } from '../../auth/useAuth';
 import {
   ChartCard,
+  compactClass,
   EmptyState,
   ErrorState,
   ExportCsvButton,
@@ -88,21 +90,20 @@ function RapeluriTable({
 }) {
   if (rows.length === 0) return <EmptyState text="Nu există rapeluri pentru filtrele alese." />;
   return (
-    <Table.ScrollContainer minWidth={1100}>
-      <Table highlightOnHover verticalSpacing="xs" style={{ whiteSpace: 'nowrap' }}>
+    <Table.ScrollContainer minWidth={760}>
+      <Table highlightOnHover verticalSpacing="xs">
         <Table.Thead>
           <Table.Tr>
-            <Table.Th>Data rapelului</Table.Th>
-            <Table.Th>Zile rămase</Table.Th>
+            <Table.Th>Rapel</Table.Th>
             <Table.Th>Animal</Table.Th>
-            <Table.Th>Specie</Table.Th>
-            <Table.Th>Vaccin</Table.Th>
-            <Table.Th>Ultima administrare</Table.Th>
+            <Table.Th className={compactClass('md')}>Vaccin</Table.Th>
             <Table.Th>Proprietar</Table.Th>
-            <Table.Th>Telefon</Table.Th>
-            <Table.Th>Email</Table.Th>
-            <Table.Th>Programat</Table.Th>
-            {canBook && <Table.Th className="vetcare-sticky-actions">Acțiuni</Table.Th>}
+            <Table.Th className={compactClass('md')}>Programat</Table.Th>
+            {canBook && (
+              <Table.Th className="vetcare-sticky-actions" w={60}>
+                <span className="vetcare-visually-hidden">Acțiuni</span>
+              </Table.Th>
+            )}
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -112,28 +113,44 @@ function RapeluriTable({
                 <Badge color={rapelDateColor(row.zileRamase)} variant="light">
                   {formatDate(row.dataRapel)}
                 </Badge>
+                <Text size="xs" c="dimmed" mt={2}>
+                  {formatRelativeDays(row.zileRamase)}
+                </Text>
               </Table.Td>
-              <Table.Td>{formatRelativeDays(row.zileRamase)}</Table.Td>
               <Table.Td>
                 <Anchor component={Link} to={`/animale/${row.animalId}`}>
                   {row.animalNume}
                 </Anchor>
+                <Text size="xs" c="dimmed">
+                  {row.specie}
+                </Text>
               </Table.Td>
-              <Table.Td>{row.specie}</Table.Td>
-              <Table.Td>{row.vaccin}</Table.Td>
-              <Table.Td>{formatDate(row.dataAdministrarii)}</Table.Td>
+              <Table.Td className={compactClass('md')}>
+                <Text size="sm">{row.vaccin}</Text>
+                <Text size="xs" c="dimmed">
+                  Ultima administrare: {formatDate(row.dataAdministrarii)}
+                </Text>
+              </Table.Td>
               <Table.Td>
                 <Anchor component={Link} to={`/proprietari/${row.proprietarId}`}>
                   {row.proprietar}
                 </Anchor>
+                <Text size="xs" style={{ whiteSpace: 'nowrap' }}>
+                  <Anchor href={`tel:${row.telefon}`} inherit>
+                    {formatPhone(row.telefon)}
+                  </Anchor>
+                </Text>
+                {row.email && (
+                  <MantineTooltip label={row.email}>
+                    <Text size="xs" truncate="end" maw={150}>
+                      <Anchor href={`mailto:${row.email}`} inherit>
+                        {row.email}
+                      </Anchor>
+                    </Text>
+                  </MantineTooltip>
+                )}
               </Table.Td>
-              <Table.Td>
-                <Anchor href={`tel:${row.telefon}`}>{formatPhone(row.telefon)}</Anchor>
-              </Table.Td>
-              <Table.Td>
-                {row.email ? <Anchor href={`mailto:${row.email}`}>{row.email}</Anchor> : '—'}
-              </Table.Td>
-              <Table.Td>
+              <Table.Td className={compactClass('md')}>
                 {row.areProgramare && (
                   <MantineTooltip label="Animalul are deja o programare viitoare.">
                     <IconCalendarCheck
@@ -146,15 +163,17 @@ function RapeluriTable({
               </Table.Td>
               {canBook && (
                 <Table.Td className="vetcare-sticky-actions">
-                  <Button
-                    size="xs"
-                    variant="light"
-                    loading={bookingId === row.vaccinareId}
-                    disabled={bookingId !== null && bookingId !== row.vaccinareId}
-                    onClick={() => onBook(row)}
-                  >
-                    Programează
-                  </Button>
+                  <MantineTooltip label="Programează">
+                    <ActionIcon
+                      variant="light"
+                      aria-label={`Programează ${row.animalNume}`}
+                      loading={bookingId === row.vaccinareId}
+                      disabled={bookingId !== null && bookingId !== row.vaccinareId}
+                      onClick={() => onBook(row)}
+                    >
+                      <IconCalendarPlus size={18} />
+                    </ActionIcon>
+                  </MantineTooltip>
                 </Table.Td>
               )}
             </Table.Tr>

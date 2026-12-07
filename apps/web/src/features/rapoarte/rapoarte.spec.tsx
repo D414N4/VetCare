@@ -979,18 +979,7 @@ describe('Ecranele rapoartelor pe roluri', () => {
     ]);
   });
 
-  const rapeluriHeader = [
-    'Data rapelului',
-    'Zile rămase',
-    'Animal',
-    'Specie',
-    'Vaccin',
-    'Ultima administrare',
-    'Proprietar',
-    'Telefon',
-    'Email',
-    'Programat',
-  ];
+  const rapeluriHeader = ['Rapel', 'Animal', 'Vaccin', 'Proprietar', 'Programat'];
   const renderRapeluri = (role: Rol) =>
     renderPage(RapeluriPage, '/rapoarte/rapeluri', role, (client) =>
       client.setQueryData(raportKeys.rapeluri(readRapeluriParams(search())), rapeluri),
@@ -1012,43 +1001,28 @@ describe('Ecranele rapoartelor pe roluri', () => {
       expect(tableRows(html)).toEqual([
         [...rapeluriHeader, 'Acțiuni'],
         [
-          '25.08.2026',
-          'acum 78 de zile',
-          'Max',
-          'Câine',
-          'Nobivac DHPPi',
-          '25.08.2025',
-          'Popescu Ion',
-          '0722 123 456',
-          'ion@exemplu.ro',
+          '25.08.2026acum 78 de zile',
+          'MaxCâine',
+          'Nobivac DHPPiUltima administrare: 25.08.2025',
+          'Popescu Ion0722 123 456ion@exemplu.ro',
           '',
-          'Programează',
+          '',
         ],
         [
-          '16.11.2026',
-          'în 5 zile',
-          'Mia',
-          'Pisică',
-          'Felocell CVR',
-          '16.11.2025',
-          'Ionescu Maria',
-          '0733 123 456',
-          '—',
+          '16.11.2026în 5 zile',
+          'MiaPisică',
+          'Felocell CVRUltima administrare: 16.11.2025',
+          'Ionescu Maria0733 123 456',
           '',
-          'Programează',
+          '',
         ],
         [
-          '01.12.2026',
-          'în 20 de zile',
-          'Bobi',
-          'Câine',
-          'Rabisin',
-          '01.12.2025',
-          'Georgescu Dan',
-          '0744 123 456',
-          'dan@exemplu.ro',
+          '01.12.2026în 20 de zile',
+          'BobiCâine',
+          'RabisinUltima administrare: 01.12.2025',
+          'Georgescu Dan0744 123 456dan@exemplu.ro',
           '',
-          'Programează',
+          '',
         ],
       ]);
       expect(count(html, 'aria-label="Programat"')).toBe(1);
@@ -1060,9 +1034,9 @@ describe('Ecranele rapoartelor pe roluri', () => {
       ]) {
         expect(html).toContain(href);
       }
-      expect(buttons(html).filter((item) => item.label === 'Programează')).toEqual(
-        Array.from({ length: 3 }, () => ({ label: 'Programează', disabled: false, tab: false })),
-      );
+      expect(
+        ['Max', 'Mia', 'Bobi'].map((animal) => count(html, `aria-label="Programează ${animal}"`)),
+      ).toEqual([1, 1, 1]);
       expect(button(html, 'Export CSV')?.disabled).toBe(false);
       expect(get).not.toHaveBeenCalled();
     },
@@ -1072,7 +1046,7 @@ describe('Ecranele rapoartelor pe roluri', () => {
     const html = renderRapeluri('medic');
     const rows = tableRows(html);
     expect(rows[0]).toEqual(rapeluriHeader);
-    expect(rows.map((row) => row[2])).toEqual(['Animal', 'Max', 'Mia', 'Bobi']);
+    expect(rows.map((row) => row[1])).toEqual(['Animal', 'MaxCâine', 'MiaPisică', 'BobiCâine']);
     expect(rows.every((row) => row.length === rapeluriHeader.length)).toBe(true);
     expect(html).not.toContain('Programează');
     expect(button(html, 'Export CSV')?.disabled).toBe(false);
@@ -1236,17 +1210,7 @@ describe('Ecranele rapoartelor pe roluri', () => {
           'Necesar comandă',
           'Acțiuni',
         ],
-        [
-          'Amoxicilină 250 mg',
-          '3 buc',
-          '20 buc',
-          'Critic',
-          '45',
-          '1,5',
-          '2 zile',
-          '37',
-          'Intrare în stoc',
-        ],
+        ['Amoxicilină 250 mg', '3 buc', '20 buc', 'Critic', '45', '1,5', '2 zile', '37', ''],
         [
           'Nobivac DHPPi Vaccin',
           '12 doză',
@@ -1256,7 +1220,7 @@ describe('Ecranele rapoartelor pe roluri', () => {
           '0,2',
           '60 de zile',
           '8',
-          'Intrare în stoc',
+          '',
         ],
         [
           'Meloxicam 1,5 mg/ml',
@@ -1267,25 +1231,16 @@ describe('Ecranele rapoartelor pe roluri', () => {
           '4',
           '125 de zile',
           '—',
-          'Intrare în stoc',
+          '',
         ],
-        [
-          'Ser fiziologic 500 ml',
-          '100 flacon',
-          '10 flacon',
-          'Suficient',
-          '0',
-          '0',
-          '∞',
-          '—',
-          'Intrare în stoc',
-        ],
+        ['Ser fiziologic 500 ml', '100 flacon', '10 flacon', 'Suficient', '0', '0', '∞', '—', ''],
       ]);
       const tinted = [...html.matchAll(/<tr([^>]*)>((?:(?!<\/tr>)[\s\S])*)<\/tr>/g)]
         .filter(([, attrs]) => attrs.includes('var(--mantine-color-red-light)'))
         .map(([, , row]) => cell(row));
       expect(tinted).toHaveLength(1);
       expect(tinted[0]).toContain('Amoxicilină 250 mg');
+      expect(count(html, 'aria-label="Intrare în stoc: ')).toBe(4);
       expect(labels(html).slice(0, 2)).toEqual(['Export necesar comandă', 'Export tot']);
       expect(
         buttons(html)

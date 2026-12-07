@@ -24,14 +24,16 @@ const columns: DataColumn<MedicDto>[] = [
   {
     key: 'specializare',
     header: 'Specializare',
+    hiddenBelow: 'md',
     sortable: true,
     render: (row) => row.specializare || '—',
   },
   { key: 'telefon', header: 'Telefon', render: (row) => row.telefon || '—' },
-  { key: 'email', header: 'Email', render: (row) => row.email || '—' },
+  { key: 'email', header: 'Email', hiddenBelow: 'lg', render: (row) => row.email || '—' },
   {
     key: 'areCont',
     header: 'Cont',
+    hiddenBelow: 'md',
     render: (row) => (row.areCont ? <span aria-label="Are cont">✓</span> : '—'),
   },
   {

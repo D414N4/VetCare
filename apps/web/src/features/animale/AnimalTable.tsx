@@ -18,15 +18,26 @@ export const animalColumns: DataColumn<AnimalDto>[] = [
     ),
   },
   { key: 'specie', header: 'Specie', sortable: true },
-  { key: 'rasa', header: 'Rasă', render: (animal) => animal.rasa || '—' },
-  { key: 'sex', header: 'Sex', render: (animal) => (animal.sex === 'M' ? 'Mascul' : 'Femelă') },
+  { key: 'rasa', header: 'Rasă', hiddenBelow: 'md', render: (animal) => animal.rasa || '—' },
+  {
+    key: 'sex',
+    header: 'Sex',
+    hiddenBelow: 'md',
+    render: (animal) => (animal.sex === 'M' ? 'Mascul' : 'Femelă'),
+  },
   {
     key: 'dataNasterii',
     header: 'Vârstă',
+    hiddenBelow: 'lg',
     sortable: true,
     render: (animal) => (animal.dataNasterii ? formatAge(animal.dataNasterii) : 'Necunoscută'),
   },
-  { key: 'microcip', header: 'Microcip', render: (animal) => animal.microcip || '—' },
+  {
+    key: 'microcip',
+    header: 'Microcip',
+    hiddenBelow: 'lg',
+    render: (animal) => animal.microcip || '—',
+  },
   {
     key: 'proprietar',
     header: 'Proprietar',
@@ -46,6 +57,7 @@ export const animalColumns: DataColumn<AnimalDto>[] = [
   {
     key: 'activ',
     header: 'Stare',
+    hiddenBelow: 'md',
     render: (animal) => <StatusBadge kind="activ" value={animal.activ} />,
   },
 ];

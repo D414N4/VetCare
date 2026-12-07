@@ -33,6 +33,7 @@ const columns: DataColumn<ServiciuDto>[] = [
   {
     key: 'categorie',
     header: 'Categorie',
+    hiddenBelow: 'md',
     sortable: true,
     render: (row) => <Badge variant="light">{CATEGORIE_SERVICIU_LABELS[row.categorie]}</Badge>,
   },
@@ -43,10 +44,16 @@ const columns: DataColumn<ServiciuDto>[] = [
     align: 'right',
     render: (row) => <Money value={row.pret} />,
   },
-  { key: 'durataMin', header: 'Durată', render: (row) => `${row.durataMin} min` },
+  {
+    key: 'durataMin',
+    header: 'Durată',
+    hiddenBelow: 'lg',
+    render: (row) => `${row.durataMin} min`,
+  },
   {
     key: 'activ',
     header: 'Stare',
+    hiddenBelow: 'md',
     render: (row) => <StatusBadge kind="activ" value={row.activ} />,
   },
 ];

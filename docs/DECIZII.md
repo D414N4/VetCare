@@ -727,3 +727,39 @@ a fost verificat prin inițializare completă și healthcheck. Datele rămân su
 - Decizie: DTO-ul din consultații se numește `UpdateServiciuPrestatDto`.
 - Motiv: schema OpenAPI nu mai amestecă cele două contracte; contractul HTTP
   rămâne neschimbat.
+
+## 2026-12-07 — F9 — Tabelele pe ecrane medii și late
+
+- Context: la 768 px meniul lateral (260 px, vizibil de la `sm`, cum cere
+  `docs/UI.md` §1) lasă conținutului ~426 px, iar tabelele foloseau o lățime
+  minimă fixă (720–1100 px) și derulau orizontal la 768 px; R2, R5, M5 și M9
+  derulau și la 1280 px. Cerința F9: fără derulare orizontală la 768 și
+  1280 px; tabelele derulează doar sub `sm`.
+- Decizie: (1) lățimea minimă a tabelelor se aplică doar sub `sm` (regulă CSS
+  globală pe `Table.ScrollContainer`); (2) coloanele secundare au
+  `hiddenBelow: 'md' | 'lg'` și se ascund doar cât meniul lateral e vizibil
+  și ecranul e sub prag (768–991 px, respectiv 768–1199 px); pe mobil și pe
+  ecranele late se văd toate; (3) acțiunile de rând din `DataTable` stau într-un
+  meniu „⋯” (varianta prevăzută de `docs/UI.md` §3.3), cu conținutul montat
+  permanent ca rolurile să rămână verificabile în teste; (4) R2 grupează
+  informația în celule (data + zile rămase, animal + specie, vaccin + ultima
+  administrare, proprietar + telefon + email trunchiat cu tooltip), iar
+  „Programează” (R2) și „Intrare în stoc” (R5) devin butoane-iconiță cu
+  tooltip. Nicio coloană cerută de `docs/RAPOARTE.md` nu dispare la 1280 px,
+  iar exporturile CSV păstrează coloanele separate.
+- Motiv: respectă meniul lateral de la `sm` din `docs/UI.md` și elimină
+  derularea fără a pierde informație; testul Playwright de rute verifică
+  automat 375 / 768 / 1280 px pentru toate rutele și rolurile.
+
+## 2026-12-07 — F9 — Testele de acceptanță prin browser
+
+- Context: F9 cere teste prin interfață pentru scenariul §9.3 și un test de
+  fum pe toate rutele; brief-ul nu fixează unealta.
+- Decizie: pachet nou `apps/e2e-ui` cu `@playwright/test` (devDependency),
+  `pg` pentru pregătirea datelor scenariului și Chromium instalat în proiect
+  (`PLAYWRIGHT_BROWSERS_PATH=0`, comanda `pnpm --filter e2e-ui browsers`).
+  `pnpm test:ui` rulează pe `UI_BASE_URL` (implicit `http://localhost:8080`,
+  Docker; `http://localhost:5173` în dezvoltare), cu fusul `Europe/Bucharest`.
+  Pachetul nu are script `test`, deci `pnpm test` rămâne suita unitară.
+- Motiv: Playwright e standardul pentru teste în browser, rulează local fără
+  instalări globale și verifică consola, răspunsurile 5xx și dispunerea.

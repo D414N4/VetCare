@@ -46,7 +46,7 @@ export function readUtilizatoriParams(search: URLSearchParams): UtilizatoriParam
 }
 const columns: DataColumn<UtilizatorDto>[] = [
   { key: 'numeComplet', header: 'Nume complet', sortable: true },
-  { key: 'email', header: 'Email', sortable: true },
+  { key: 'email', header: 'Email', hiddenBelow: 'lg', sortable: true },
   {
     key: 'rol',
     header: 'Rol',
@@ -56,6 +56,7 @@ const columns: DataColumn<UtilizatorDto>[] = [
   {
     key: 'medic',
     header: 'Medic asociat',
+    hiddenBelow: 'md',
     render: (row) => (row.medic ? formatMedic(row.medic) : '—'),
   },
   {
@@ -66,6 +67,7 @@ const columns: DataColumn<UtilizatorDto>[] = [
   {
     key: 'creatLa',
     header: 'Creat la',
+    hiddenBelow: 'md',
     sortable: true,
     render: (row) => <DateText value={row.creatLa} />,
   },

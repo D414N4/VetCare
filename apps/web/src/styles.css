@@ -45,3 +45,40 @@ body,
     background-color: var(--tr-hover-bg);
   }
 }
+
+/* Tabelele derulează orizontal doar sub `sm` (docs/UI.md §1); de la `sm` în sus se încadrează în conținut. */
+@media (min-width: 48em) {
+  .mantine-TableScrollContainer-scrollContainer {
+    --table-min-width: 0px !important;
+  }
+}
+
+/* Coloane secundare ascunse cât meniul lateral îngustează conținutul (între `sm` și prag). */
+@media (min-width: 48em) and (max-width: 61.99em) {
+  .vetcare-from-md {
+    display: none;
+  }
+}
+
+@media (min-width: 48em) and (max-width: 74.99em) {
+  .vetcare-from-lg {
+    display: none;
+  }
+}
+
+.vetcare-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.vetcare-row-actions .mantine-Button-root {
+  justify-content: flex-start;
+}
+
+.vetcare-row-actions .mantine-Button-inner {
+  justify-content: flex-start;
+}

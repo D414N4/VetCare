@@ -64,11 +64,12 @@ const columns: DataColumn<MedicamentDto>[] = [
       </>
     ),
   },
-  { key: 'forma', header: 'Formă', render: (row) => row.forma || '—' },
-  { key: 'unitateMasura', header: 'U.M.' },
+  { key: 'forma', header: 'Formă', hiddenBelow: 'lg', render: (row) => row.forma || '—' },
+  { key: 'unitateMasura', header: 'U.M.', hiddenBelow: 'md' },
   {
     key: 'pretUnitar',
     header: 'Preț unitar',
+    hiddenBelow: 'md',
     sortable: true,
     align: 'right',
     render: (row) => <Money value={row.pretUnitar} />,
@@ -82,6 +83,7 @@ const columns: DataColumn<MedicamentDto>[] = [
   {
     key: 'stocMinim',
     header: 'Stoc minim',
+    hiddenBelow: 'lg',
     render: (row) => formatQuantity(row.stocMinim, row.unitateMasura),
   },
   {
@@ -92,6 +94,7 @@ const columns: DataColumn<MedicamentDto>[] = [
   {
     key: 'activ',
     header: 'Stare',
+    hiddenBelow: 'md',
     render: (row) => <StatusBadge kind="activ" value={row.activ} />,
   },
 ];
