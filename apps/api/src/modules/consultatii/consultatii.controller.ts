@@ -13,7 +13,7 @@ import {
   QueryConsultatiiDto,
   UpdateConsultatieDto,
   UpdatePrescriptieDto,
-  UpdateServiciuDto,
+  UpdateServiciuPrestatDto,
 } from './dto/consultatii.dto';
 
 @ApiTags('Consultații')
@@ -74,7 +74,7 @@ export class ConsultatiiController {
   updateServiciu(
     @Param('id', idPipe) id: number,
     @Param('linieId', idPipe) lineId: number,
-    @Body() dto: UpdateServiciuDto,
+    @Body() dto: UpdateServiciuPrestatDto,
     @CurrentUser() user: UtilizatorDto,
   ) {
     return this.service.updateServiciu(id, lineId, dto, user);

@@ -92,7 +92,7 @@ export class AddServiciuDto extends ServiceQuantityDto {
   serviciuId: number;
 }
 
-export class UpdateServiciuDto {
+export class UpdateServiciuPrestatDto {
   @IsInt({ message: 'Cantitatea trebuie să fie un număr întreg între 1 și 99.' })
   @Min(1, { message: 'Cantitatea trebuie să fie un număr întreg între 1 și 99.' })
   @Max(99, { message: 'Cantitatea trebuie să fie un număr întreg între 1 și 99.' })

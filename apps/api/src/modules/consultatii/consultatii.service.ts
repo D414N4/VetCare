@@ -44,7 +44,7 @@ import {
   QueryConsultatiiDto,
   UpdateConsultatieDto,
   UpdatePrescriptieDto,
-  UpdateServiciuDto,
+  UpdateServiciuPrestatDto,
 } from './dto/consultatii.dto';
 import { Prescriptie } from './prescriptie.entity';
 import { ServiciuPrestat } from './serviciu-prestat.entity';
@@ -367,7 +367,7 @@ export class ConsultatiiService {
     });
   }
 
-  updateServiciu(id: number, lineId: number, dto: UpdateServiciuDto, user: UtilizatorDto) {
+  updateServiciu(id: number, lineId: number, dto: UpdateServiciuPrestatDto, user: UtilizatorDto) {
     return this.mutate(id, user, async (manager) => {
       const repository = manager.getRepository(ServiciuPrestat);
       const line = await repository.findOne({

@@ -9,7 +9,7 @@ import {
   QueryConsultatiiDto,
   UpdateConsultatieDto,
   UpdatePrescriptieDto,
-  UpdateServiciuDto,
+  UpdateServiciuPrestatDto,
   VaccinareFieldsDto,
 } from './consultatii.dto';
 
@@ -26,8 +26,8 @@ describe('DTO-uri clinice F6', () => {
     ['BR-28', AddServiciuDto, { serviciuId: 1, cantitate: null }],
     ['BR-28', AddServiciuDto, { serviciuId: 1, cantitate: 100 }],
     ['BR-28', AddServiciuDto, { serviciuId: 1, cantitate: 0 }],
-    ['BR-28', UpdateServiciuDto, {}],
-    ['BR-28', UpdateServiciuDto, { cantitate: 1.5 }],
+    ['BR-28', UpdateServiciuPrestatDto, {}],
+    ['BR-28', UpdateServiciuPrestatDto, { cantitate: 1.5 }],
     ['BR-29', AddPrescriptieDto, { ...prescription, cantitate: 0 }],
     ['BR-29', AddPrescriptieDto, { ...prescription, cantitate: 1000.01 }],
     ['BR-29', AddPrescriptieDto, { ...prescription, cantitate: 0.001 }],
@@ -74,7 +74,7 @@ describe('DTO-uri clinice F6', () => {
     await expect(validate(AddServiciuDto, { serviciuId: 1 })).resolves.toMatchObject({
       cantitate: 1,
     });
-    await expect(validate(UpdateServiciuDto, { cantitate: 99 })).resolves.toMatchObject({
+    await expect(validate(UpdateServiciuPrestatDto, { cantitate: 99 })).resolves.toMatchObject({
       cantitate: 99,
     });
   });
