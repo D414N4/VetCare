@@ -657,20 +657,27 @@ bord pe roluri (adus în F7), testele e2e din §8.2 și testele frontend din
 
 ### Scenariul §9.3 (Playwright, `tests/scenario.spec.ts`)
 
-| Rulare                                     | Ora (Europe/Bucharest)  | Variantă                          | Rezultat |
-| ------------------------------------------ | ----------------------- | --------------------------------- | -------- |
-| dev :5173, `bash .tmp/run-scenario.sh`     | luni 2026-12-07, 20:05  | scurtcircuit în afara programului | 8/8      |
-| dev :5173, în `pnpm test:ui`               | luni 2026-12-07, 20:06  | scurtcircuit în afara programului | 8/8      |
-| Docker :8081 (copie curată)                | luni 2026-12-07, 20:20  | scurtcircuit în afara programului | 8/8      |
-| Docker :8080 (copie curată, port implicit) | luni 2026-12-07, 20:29  | scurtcircuit în afara programului | 8/8      |
-| dev :5173, după corectura `pickDate`       | luni 2026-12-07, 20:33  | scurtcircuit în afara programului | 8/8      |
-| rularea anterioară (commit `0fd637a`)      | luni 2026-12-07, ~19:25 | scurtcircuit în afara programului | 8/8      |
+| Rulare                                                 | Ora (Europe/Bucharest)  | Variantă                                                                    | Rezultat             |
+| ------------------------------------------------------ | ----------------------- | --------------------------------------------------------------------------- | -------------------- |
+| dev :5173, `bash .tmp/run-scenario.sh`                 | luni 2026-12-07, 20:05  | scurtcircuit în afara programului                                           | 8/8                  |
+| dev :5173, în `pnpm test:ui`                           | luni 2026-12-07, 20:06  | scurtcircuit în afara programului                                           | 8/8                  |
+| Docker :8081 (copie curată)                            | luni 2026-12-07, 20:20  | scurtcircuit în afara programului                                           | 8/8                  |
+| Docker :8080 (copie curată, port implicit)             | luni 2026-12-07, 20:29  | scurtcircuit în afara programului                                           | 8/8                  |
+| dev :5173, după corectura `pickDate`                   | luni 2026-12-07, 20:33  | scurtcircuit în afara programului                                           | 8/8                  |
+| rularea anterioară (commit `0fd637a`)                  | luni 2026-12-07, ~19:25 | scurtcircuit în afara programului                                           | 8/8                  |
+| dev :5173, `bash .tmp/run-scenario.sh`                 | marți 2026-12-08, 09:44 | **azi, prin interfață** (programare creată în UI la 09:44:23, pentru 09:45) | 8/8                  |
+| Docker :8080 (copie curată, commit `942ba07`)          | marți 2026-12-08, 09:45 | **azi, prin interfață** (creată la 09:45:35, pentru 10:00)                  | 8/8                  |
+| dev :5173, în `pnpm test:ui` complet (după `db:reset`) | marți 2026-12-08, 09:46 | **azi, prin interfață** (creată la 09:46:22, pentru 10:00)                  | 8/8 (suita: 161/161) |
 
-Varianta „azi, prin interfață, fără scurtcircuit” nu a putut rula: toate
-rulările scenariului din această sesiune au fost după ora 17:00. Ramura
-există în test (primul interval liber de azi, din `GET /programari/intervale-libere`)
-și se alege automat când testul rulează L–V, 09:00–17:00. Refuzul suprapunerii
-(409 în UI) se verifică în toate variantele, pe o zi lucrătoare viitoare.
+Ambele variante au rulat. Pe 2026-12-07, după ora 17:00, s-a folosit
+scurtcircuitul (programare inserată în bază pentru azi, la o oră trecută;
+refuzul suprapunerii verificat pe ziua lucrătoare următoare). Pe 2026-12-08,
+în program, scenariul a rulat **fără scurtcircuit**: pasul 3 a creat prin
+interfață programarea la primul interval liber de azi (din
+`GET /programari/intervale-libere`), iar refuzul suprapunerii (409 în UI) s-a
+verificat tot pe ziua de azi. Varianta a fost confirmată în bază (`creat_la`
+al programării lui Tigrișor = momentul rulării, `data_ora` = primul interval
+liber de după ora curentă), în dev și pe Docker.
 
 ### Revizia UI — pagină × criteriu
 
@@ -679,7 +686,7 @@ Legendă: ✅ verificat azi; ○ implementat și verificat în faza paginii, fă
 **rev** = `review.spec.ts` (schelet, eroare 500 cu „Reîncearcă”, stare goală,
 filtre în URL, butoane pe roluri); **form** = `forms.spec.ts`; **scen** =
 scenariul §9.3; **capturi** = `docs/capturi/` (temă luminoasă, revăzute vizual);
-**dark** = foaia de contact în tema întunecată la 1280 px (toate cele 23 de
+**dark** = foaia de contact în tema întunecată la 1280 px (toate cele 22 de
 pagini autentificate, revăzută vizual).
 
 | Pagină                          | Încărcare, consolă, 5xx (rute) | Schelet + eroare „Reîncearcă” (rev) | Stare goală + filtre în URL (rev)   | Butoane pe roluri (rev, rute)                               | Validare, notificări, `loading`                                                  | Confirmări distructive  | Temă luminoasă          | Temă întunecată | 375 px | 768 px | 1280 px |
@@ -735,5 +742,6 @@ coloana Doză nu se mai rup; DECIZII.md).
   `/facturi` și R4 derulează în containerul lor cu 35 px, respectiv 80 px;
   pagina nu derulează. Nu am schimbat aspectul pentru o lățime care nu e în
   criteriile UI.md §7; la 1280 px și la 768 px nu există derulare.
-- Varianta scenariului „azi, fără scurtcircuit” n-a rulat în această sesiune,
-  pentru că toate rulările au fost după ora 17:00 (vezi mai sus).
+- ~~Varianta scenariului „azi, fără scurtcircuit” n-a rulat~~ — rezolvat pe
+  2026-12-08, 09:44–09:54: rulată în dev (de două ori) și pe Docker :8080, 8/8
+  de fiecare dată (vezi tabelul scenariului).
