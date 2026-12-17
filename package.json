@@ -1,7 +1,7 @@
 {
   "name": "vetcare",
   "private": true,
-  "packageManager": "pnpm@12.18.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=24 <25",
     "pnpm": ">=12 <13"
